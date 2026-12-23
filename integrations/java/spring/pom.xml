@@ -4,6 +4,6 @@
   <artifactId>logveil-spring-boot</artifactId>
   <dependencies>
     <dependency><groupId>io.github.rchefo</groupId><artifactId>logveil-client</artifactId><version>${project.version}</version></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId><version>4.1.4</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId><version>4.2.1</version></dependency>
   </dependencies>
 </project>
