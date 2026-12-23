@@ -1,0 +1,10 @@
+{"startup_one_record_ms_median": 6.21310000133235}
+{"records": 1000, "seconds": 0.0114, "records_s": 87695, "MB_s": 11.75, "peak_bytes": 5234688, "cpu_seconds": 0.015625, "cpu_percent_one_core": 137.0}
+{"records": 10000, "seconds": 0.03236, "records_s": 309029, "MB_s": 41.41, "peak_bytes": 5586944, "cpu_seconds": 0.03125, "cpu_percent_one_core": 96.6}
+{"records": 100000, "seconds": 0.22439, "records_s": 445663, "MB_s": 59.72, "peak_bytes": 5578752, "cpu_seconds": 0.203125, "cpu_percent_one_core": 90.5}
+{"records": 1000000, "seconds": 2.07225, "records_s": 482567, "MB_s": 64.66, "peak_bytes": 5206016, "cpu_seconds": 2.0625, "cpu_percent_one_core": 99.5}
+{"label":"node-json","count":100000,"ns_per_call":2637,"records_s":379236}
+{"label":"node-object","count":100000,"ns_per_call":4648,"records_s":215157}
+{"label":"wasm-in-node","count":100000,"ns_per_call":2583,"records_s":387081}
+{"browser":"159.0.8154.113","dataset":"flat","count":100000,"ns_per_call":2360,"records_s":423729}
+{"browser":"159.0.8154.113","dataset":"nested","count":100000,"ns_per_call":5852,"records_s":170882}

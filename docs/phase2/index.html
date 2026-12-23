@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>LogVeil · Phase 2 engineering review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf6;color:#172d25;font:16px/1.63 system-ui,sans-serif}
+header{padding:24px 5%;background:#142b22;color:#fbfff6;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font-size:24px;letter-spacing:-1px}header span{font:13px monospace;color:#c8eea6}
+nav{position:sticky;top:0;z-index:1;padding:0 5%;display:flex;gap:24px;white-space:nowrap;overflow:auto;border-bottom:1px solid #d0dcd3;background:#fafaf6}
+nav a{color:#1a382f;text-decoration:none;padding:16px 0;font-size:14px;font-weight:600}nav a:hover{color:#05643f;text-decoration:underline}
+main{margin:auto;width:min(90%,1090px)}section{padding:56px 0;border-bottom:2px solid #264331;scroll-margin-top:50px;overflow-wrap:anywhere}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.13;text-wrap:balance;scroll-margin-top:86px}
+h1{font-size:clamp(38px,5vw,65px);margin:0 0 28px}h2{font-size:clamp(25px,3vw,36px);margin-top:1.4em}
+a{color:#13603e;text-underline-offset:3px}a:focus-visible,.table:focus-visible{outline:3px solid #589441;outline-offset:2px}
+img{width:100%;height:auto}p,li{max-width:86ch}li{margin:.6em 0}pre,code{font-family:Consolas,monospace;font-size:.93em}
+code{background:#e6efe5;padding:.1em .3em;border-radius:3px}pre{padding:20px;overflow:auto;background:#132a22;color:#ecf8de}pre code{background:none}
+.table{overflow:auto;margin:24px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d3ded0;min-width:105px;overflow-wrap:normal}
+th{background:#dcebd3}tr:nth-child(even){background:#f2f4ed}td:first-child,th:first-child{font-weight:600;min-width:138px}
+#naming th:last-child{min-width:184px}#naming td,#naming th{padding:10px;min-width:76px}
+#naming td:first-child{white-space:nowrap}#naming td:last-child{min-width:180px}
+@media(max-width:660px){body{font-size:15px}section{padding:30px 0}nav{gap:18px}ol,ul{padding-left:20px}}
+@media print{nav{display:none}section{break-before:page}main{width:100%}table{font-size:9px}th,td{min-width:0}.table,pre{overflow:visible}pre{white-space:pre-wrap}}
+</style>
+<header><b>LogVeil</b><span>PRIVATE &nbsp; / &nbsp; ENGINEERING REVIEW &nbsp; · &nbsp; 02</span></header>
+<nav aria-label="Review"><a href="#REPORT">Summary</a><a href="#performance">Performance</a><a href="#verification">QA & platforms</a><a href="#ux">Design</a><a href="#naming">Names</a><a href="#licensing">License</a><a href="#dependencies">Dependencies</a><a href="gallery.html">Full screenshots ↗</a></nav>
+<main><section id="REPORT"><h1 id="REPORT-logveil-phase-2-delivery">LogVeil · Phase 2 delivery</h1>
+<p><strong>Private evaluation · 23 December 2026 · RChefo</strong></p>
+<h2 id="REPORT-assessment">Assessment</h2>
+<p>Ready for internal evaluation on synthetic data. Public release and production use should wait. The largest engineering gain came from removing the intermediate JSON tree on byte input. The largest integration gain came from moving Python into the same process as the application. The current limits are runtime verification on additional hardware, broader production-like workload diversity and independent review of privacy and release practices.</p>
+<p>The existing repository remains local and uncommitted. There has been no remote publication, deployment, Git push, package registration, product rename or license finalization. The original rc.1 archives remain in delivery. The private source tree has moved beyond those binaries. Cargo, npm and UI identifiers still say rc.1. The local wheel carries a development version to distinguish it from the archived Python adapter. Do not distribute these artifacts as a coordinated release.</p>
+<h2 id="REPORT-decisions-pending">Decisions pending</h2>
+<ol>
+<li><strong>Name.</strong> The <a href="#naming">32-name study</a> combines the eight supplied names and 24 additional proposals. All eight supplied names had exact GitHub collisions. LogShroud and Redactra overlap the category. FieldShroud scored 23/25, LogDrape 22, TraceShroud and Redactloom 21. The top names had no exact public repository match or positive metadata response from npm, crates.io, PyPI, .com or .dev RDAP at lookup time. The matrix links to public endpoints and timestamped responses. Search visibility, reservation rules and trademark clearance are separate questions. FieldShroud is my first choice for clarity.</li>
+<li><strong>Design.</strong> Retain the original visual identity for review. <a href="gallery.html">Fifteen captures</a> cover desktop, tablet and mobile, including the rules panel. <a href="concepts.html">Three static studies</a> explore editorial, output-first and documentation-led approaches. I would prioritize faster access to output on small screens and a clear first run for each language.</li>
+<li><strong>License.</strong> The inherited MIT file and source metadata remain provisional. MIT is short and permissive. Apache-2.0 adds explicit patent terms and redistribution requirements. Dual MIT OR Apache-2.0 gives recipients a choice and requires consistent inbound terms and two license texts. I recommend considering the dual option after owner review. <a href="#licensing">Comparison and official texts</a>.</li>
+</ol>
+<p><img loading="lazy" alt="Original responsive layouts" src="screens/comparison.png" /></p>
+<h2 id="REPORT-before-and-after">Before and after</h2>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Private rc.1</th>
+<th>Current evaluation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust input</td>
+<td>Owned tree then serialization</td>
+<td>Validate and transcode once, borrow unescaped keys, reuse output memory, keep Value API</td>
+</tr>
+<tr>
+<td>Compiled rules</td>
+<td>Shared policies</td>
+<td>Terminal field index for paths, ordered path precedence, normalized lookups</td>
+</tr>
+<tr>
+<td>Streams and batches</td>
+<td>CLI streaming</td>
+<td>Reusable Rust pipeline, bounded all-or-error batches, Python binary and object streams, async Node iteration</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Redaction counts</td>
+<td>Structured aggregate counts and bytes, explicit bounds and record/line failures. No field values in statistics.</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>CLI subprocess per structured event</td>
+<td>Native PyO3, maturin wheel, typed configuration, logging, batch, streaming and GIL release during processing</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Windows and Linux x64, Chrome</td>
+<td>Added emulated ARM Linux, Windows and macOS cross-builds, Firefox, WebKit, Edge, binding coverage and ten isolated consumers</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Source-first recipes</td>
+<td>Executed quick starts, Python install and API, local dependency checks, measured limitations and review artifacts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../../ARCHITECTURE.md">architecture</a> separates core, file configuration, CLI and adapters. <a href="../api.md">API behavior</a> remains field-based. A selected parent hides its subtree, which is still validated. Invalid records return errors with no raw fallback. A stream can retain earlier clean lines or a partial clean write on sink failure. Avoid arbitrary exceptions, unbounded caller objects, raw keys or free text carrying secrets. Standard email masking reveals the domain. Explicit rules can override built-ins even under strict.</p>
+<h2 id="REPORT-performance">Performance</h2>
+<p>The original 518,875 and 409,320 flat events/s differ by 21.11%. Three fresh runs of the unmodified benchmark on the archived code spanned 404,467 to 504,208/s. The historical evidence cannot isolate a cause. For the controlled comparison, the same harness ran nine new processes per shape per version, alternating order, with 50,000 warm-ups and one million timed calls each on logical CPU 4. The machine was a Ryzen 7 5700X on Windows 11, Rust 1.94.1.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Synthetic workload</th>
+<th style="text-align: right;">rc.1</th>
+<th style="text-align: right;">Phase 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>133-byte flat Rust median records/s</td>
+<td style="text-align: right;">485,143</td>
+<td style="text-align: right;">1,347,299</td>
+</tr>
+<tr>
+<td>291-byte nested Rust median records/s</td>
+<td style="text-align: right;">180,719</td>
+<td style="text-align: right;">542,078</td>
+</tr>
+<tr>
+<td>Flat allocation calls / bytes per record</td>
+<td style="text-align: right;">18 / 1,281</td>
+<td style="text-align: right;">3 / 198</td>
+</tr>
+<tr>
+<td>Nested allocation calls / bytes per record</td>
+<td style="text-align: right;">59 / 5,461</td>
+<td style="text-align: right;">3 / 682</td>
+</tr>
+<tr>
+<td>Flat p50 / p95 / p99 ns</td>
+<td style="text-align: right;">2,000 / 2,200 / 2,300</td>
+<td style="text-align: right;">800 / 800 / 800</td>
+</tr>
+<tr>
+<td>CLI, 134 MB, one file pass</td>
+<td style="text-align: right;">2.07225 s</td>
+<td style="text-align: right;">0.85842 s</td>
+</tr>
+<tr>
+<td>CLI observed peak working set</td>
+<td style="text-align: right;">5,206,016 B</td>
+<td style="text-align: right;">5,525,504 B</td>
+</tr>
+<tr>
+<td>CLI startup median</td>
+<td style="text-align: right;">6.21 ms</td>
+<td style="text-align: right;">6.70 ms</td>
+</tr>
+<tr>
+<td>Node raw / object records/s</td>
+<td style="text-align: right;">379,236 / 215,157</td>
+<td style="text-align: right;">734,353 / 290,609</td>
+</tr>
+<tr>
+<td>Chrome flat / nested Wasm records/s</td>
+<td style="text-align: right;">423,729 / 170,882</td>
+<td style="text-align: right;">683,060 / 317,360</td>
+</tr>
+<tr>
+<td>Python flat / nested objects/s</td>
+<td style="text-align: right;">140 / 145</td>
+<td style="text-align: right;">165,514 / 89,933</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 1M/s aspiration was exceeded for this repeated simple fixture. It is not a general capacity guarantee. The new flat CV was 0.50% and nested CV was 1.13%. The measured CLI working set rose by 319,488 bytes and startup rose about 0.49 ms. Python medians use five 500-call trials per shape and the final wheel. The raw and browser observations use different protocols from Rust. See <a href="#performance">measurements, warm-up experiments, soak, CPU, variance, percentiles and scaling</a>.</p>
+<p>The final four-minute stability run checked each of 178,161,920 synthetic outputs and 241 malformed inputs. The Python process ranged from 25,210,880 to 25,292,800 bytes of sampled resident memory. This measures a shared engine with repeated mixed batches. Longer service soak tests and workload diversity remain release gates.</p>
+<h2 id="REPORT-quality-and-compatibility">Quality and compatibility</h2>
+<p>All 36 Windows Rust checks, 11 Python checks, 4 Node SDK checks, 5 Wasm and bridge checks, 5 framework checks, 10 isolated consumers and 40 browser executions passed. Rust fmt, Clippy with warnings denied, rustdoc, TypeScript, mypy, Ruff, ESLint, release builds and local archive checks passed. The documentation runner executes copyable snippets and checks the configuration examples. Fragmentary framework adapters have separate live integration tests.</p>
+<p>Rust host coverage was 939/979 lines (95.91%). Separate instrumented DLL runs reached 48/51 N-API lines and 64/66 PyO3 lines. Python statement coverage was 150/152. The emitted Node wrapper reached 97.20% lines and 89.55% branches. <a href="#verification">Test scope and remaining gaps</a>.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Verified locally</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows x64</td>
+<td>Native CLI, Node, installed Python wheel, examples and four browsers</td>
+</tr>
+<tr>
+<td>Linux x64</td>
+<td>34 Rust tests in WSL2, 9 Node/Wasm checks and 11 Python checks using cross-built native extensions</td>
+</tr>
+<tr>
+<td>Linux ARM64</td>
+<td>Same test scope under QEMU user emulation with an ARM64 runtime in WSL2</td>
+</tr>
+<tr>
+<td>Windows ARM64</td>
+<td>GNU LLVM CLI cross-linked, PE verified. MSVC type-checked only. No runtime test.</td>
+</tr>
+<tr>
+<td>macOS Intel and Apple Silicon</td>
+<td>Both CLI cross-builds linked, Mach-O CPUs verified. Missing Apple SDK warning. Neither executed.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="REPORT-local-use-and-evidence">Local use and evidence</h2>
+<p>From the root of the existing checkout, the following commands use the already built Windows artifacts.</p>
+<pre><code class="language-powershell">.\target\release\logveil.exe redact examples/events.ndjson --config examples/logveil.toml --stats
+cargo run --locked -p logveil-core --example tracing
+node examples/node.mjs
+.\.local\py2\Scripts\python.exe examples/logging_example.py
+npm run preview
+</code></pre>
+<p>For fresh builds use the <a href="../../README.md#build-the-workspace">source instructions</a>, <a href="../python.md">native Python steps</a>, <a href="../../examples/standalone/README.md">ten consumer projects</a>, <a href="../../CONTRIBUTING.md">contributor checks</a> and <a href="#performance-reproduction">benchmark reproduction</a>. Open the local preview URL and use <code>#/docs</code>, <code>#/playground</code> or <code>#/benchmarks</code>. Historical website measurements remain labeled rc.1.</p>
+<ul>
+<li><code>crates/</code> contains core, config, CLI, Node, Python and Wasm. <code>packages/</code> holds TypeScript and the Python wheel source. <code>apps/web/</code> serves the UI.</li>
+<li><code>benchmarks/phase2/</code> contains raw measurements. <code>docs/phase2/</code> contains decisions, renders and evidence. <code>scripts/</code> holds local build and verification helpers.</li>
+<li><code>target/wheels/</code> contains the Windows wheel. <code>target/candidates/</code> contains temporary unsigned CLI/Node evaluation bundles. <code>delivery/</code> remains the original historical set.</li>
+<li>Additional Rust target libraries and llvm-tools-preview were installed for the host toolchain. The Python environment, Playwright browsers, Zig tool, Linux runtime extracts and QEMU were kept under ignored local directories. The runtime product does not require the research or QA tools.</li>
+</ul>
+<h2 id="REPORT-release-sequence">Release sequence</h2>
+<p>Keep the existing private evaluation while deciding the name, design and license. Recheck the final namespaces, document inbound terms, align version metadata, confirm a private reporting route and review dependency notices in each actual artifact. Run clean native Windows ARM64, macOS and Linux ARM64 builds with installed SDKs on physical hardware. Exercise supported interpreter and Node versions, longer varied workloads, disk pressure, screen readers and independent privacy review. Define artifact signing, provenance and rollback. Start with an explicitly approved CLI preview. Seek separate approval for repository publication, SDK registries, website deployment and any release upload.</p></section>
+<section id="performance"><h1 id="performance-phase-2-performance-study">Phase 2 performance study</h1>
+<p>23 December 2026 · local synthetic fixtures · Windows 11 Pro build 26200, Ryzen 7 5700X (8 cores, 16 threads), 47.9 GiB visible, x86_64-pc-windows-msvc, Rust and Cargo 1.94.1, LLVM 21.1.8. Node 24.19.0, CPython 3.14.3, psutil 7.2.2, Chrome 159.0.8154.113. Decimal MB, binary MiB. These results describe the test host and specific records. No competitor or production workload was measured.</p>
+<h2 id="performance-interpreting-the-old-discrepancy">Interpreting the old discrepancy</h2>
+<p>The archived <a href="../../benchmarks/after.csv">first</a> and <a href="../../benchmarks/verification.csv">repeat</a> measurements differ by 109,555 flat records/s, a 21.11% decrease relative to 518,875. The nested rates differ by only 0.45%. Each run took the median of three consecutive loops inside one unpinned process with a 5,000-record warm-up per shape. Size sweeps and latency sampling ran in the same process. CPU placement, clock, interfering load, allocator state and the individual replicate times were not recorded. The evidence cannot identify a single historical cause.</p>
+<p>Rebuilding the unmodified <strong>original benchmark and rc.1 sources</strong> and launching that same release executable three more times gave <a href="../../benchmarks/phase2/original-1.csv">404,467</a>, <a href="../../benchmarks/phase2/original-2.csv">504,208</a> and <a href="../../benchmarks/phase2/original-3.csv">426,149</a> flat events/s at one million. Nested rates were 182,965, 186,758 and 164,961/s. This reproduces much of the variability in the same code. A <a href="../../benchmarks/phase2/current-sweep.csv">current unpinned sweep</a> using that original harness at 1k / 10k / 100k / 1M finished at 1,223,332 flat and 499,972 nested events/s for 1M. This is separate from the paired experiment.</p>
+<p>The <a href="../../benchmarks/phase2/diagnostic.csv">diagnostic experiment</a> rebuilt rc.1 with a standalone harness. Each row below aggregates seven fresh processes at 200,000 flat records. The harness also checks one record before warm-up. A zero setting skips extra warm-up.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Affinity</th>
+<th style="text-align: right;">Extra warm-up</th>
+<th style="text-align: right;">Median/s</th>
+<th style="text-align: right;">Min–max/s</th>
+<th style="text-align: right;">CV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">474,681</td>
+<td style="text-align: right;">465,382–480,010</td>
+<td style="text-align: right;">1.13%</td>
+</tr>
+<tr>
+<td>Free</td>
+<td style="text-align: right;">5,000</td>
+<td style="text-align: right;">466,253</td>
+<td style="text-align: right;">461,727–480,999</td>
+<td style="text-align: right;">1.71%</td>
+</tr>
+<tr>
+<td>CPU 4</td>
+<td style="text-align: right;">5,000</td>
+<td style="text-align: right;">486,668</td>
+<td style="text-align: right;">474,370–488,606</td>
+<td style="text-align: right;">1.11%</td>
+</tr>
+<tr>
+<td>CPU 4</td>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">484,934</td>
+<td style="text-align: right;">474,212–487,750</td>
+<td style="text-align: right;">1.05%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 5,000 warm-ups, pinning coincided with a 4.38% higher median. Increasing warm-up twentyfold under affinity made little difference. Neither observation explains the full historical gap. A separate free-scheduling sweep of three 500,000-record runs reached 412,881/s at the low end for rc.1 and 12.54% CV on the new single-worker code. Longer runs, an explicit CPU set and alternating processes reduce ambiguity. The experiment does not control frequency, background services or temperature.</p>
+<h2 id="performance-paired-rebuild">Paired rebuild</h2>
+<p>The <a href="../../benchmarks/probe/src/main.rs">probe</a> compiles against the private source snapshot and current tree with the same fixture bytes, standard compiled policy, release settings and black-box consumption. Each version runs in a new process nine times per shape, alternating which version starts each pair. The parent sets logical CPU 4 before spawn. A separate child affinity check confirmed inheritance. Warm-up is 50,000 calls, then 1,000,000 timed calls. Each call accepts bytes and returns an owned compact result. I/O, configuration compilation and the separate latency pass are outside this interval. Expect lower rates on varied, wide or heavily escaped inputs.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Shape, version</th>
+<th style="text-align: right;">Median records/s</th>
+<th style="text-align: right;">Range</th>
+<th style="text-align: right;">MB/s</th>
+<th style="text-align: right;">Sample variance (records/s)²</th>
+<th style="text-align: right;">CV</th>
+<th style="text-align: right;">CPU</th>
+<th style="text-align: right;">Peak working set B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat 133 B, rc.1</td>
+<td style="text-align: right;">485,143</td>
+<td style="text-align: right;">479,669–488,332</td>
+<td style="text-align: right;">64.524</td>
+<td style="text-align: right;">9,655,473</td>
+<td style="text-align: right;">0.64%</td>
+<td style="text-align: right;">98.9%</td>
+<td style="text-align: right;">5,246,976</td>
+</tr>
+<tr>
+<td>Flat, current</td>
+<td style="text-align: right;">1,347,299</td>
+<td style="text-align: right;">1,342,599–1,362,956</td>
+<td style="text-align: right;">179.191</td>
+<td style="text-align: right;">46,200,261</td>
+<td style="text-align: right;">0.50%</td>
+<td style="text-align: right;">98.0%</td>
+<td style="text-align: right;">5,148,672</td>
+</tr>
+<tr>
+<td>Nested 291 B, rc.1</td>
+<td style="text-align: right;">180,719</td>
+<td style="text-align: right;">173,597–184,199</td>
+<td style="text-align: right;">52.589</td>
+<td style="text-align: right;">8,620,957</td>
+<td style="text-align: right;">1.63%</td>
+<td style="text-align: right;">99.0%</td>
+<td style="text-align: right;">5,517,312</td>
+</tr>
+<tr>
+<td>Nested, current</td>
+<td style="text-align: right;">542,078</td>
+<td style="text-align: right;">526,185–546,407</td>
+<td style="text-align: right;">157.745</td>
+<td style="text-align: right;">37,203,832</td>
+<td style="text-align: right;">1.13%</td>
+<td style="text-align: right;">99.4%</td>
+<td style="text-align: right;">5,644,288</td>
+</tr>
+</tbody>
+</table></div>
+<p>Throughput rose <strong>2.78× flat</strong> and <strong>3.00× nested</strong>. CV is sample standard deviation divided by the arithmetic mean. CPU time is process CPU divided by elapsed wall time. Memory uses the Windows peak working-set counter polled every 5 ms across process lifetime, including the latency pass. Values are medians. Working sets include code, allocator retention and runtime state. The nested working set went up.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Shape</th>
+<th style="text-align: right;">Mean ns</th>
+<th style="text-align: right;">p50 ns</th>
+<th style="text-align: right;">p95 ns</th>
+<th style="text-align: right;">p99 ns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat rc.1</td>
+<td style="text-align: right;">2,061.2</td>
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">2,200</td>
+<td style="text-align: right;">2,300</td>
+</tr>
+<tr>
+<td>Flat current</td>
+<td style="text-align: right;">742.2</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">800</td>
+</tr>
+<tr>
+<td>Nested rc.1</td>
+<td style="text-align: right;">5,533.4</td>
+<td style="text-align: right;">5,400</td>
+<td style="text-align: right;">5,700</td>
+<td style="text-align: right;">8,000</td>
+</tr>
+<tr>
+<td>Nested current</td>
+<td style="text-align: right;">1,844.8</td>
+<td style="text-align: right;">1,800</td>
+<td style="text-align: right;">1,900</td>
+<td style="text-align: right;">1,900</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mean is timed loop duration divided by calls. Percentiles use nearest ranks from 30,000 individually timed serial calls after each throughput run, then medians of process percentiles. Timer overhead and observed 100 ns granularity make equal percentiles unsurprising. No claim about worst-case latency follows from this table. <a href="../../benchmarks/phase2/throughput.csv">Process rows</a> · <a href="../../benchmarks/phase2/summary.csv">Computed summaries</a></p>
+<h2 id="performance-allocation-changes-and-trade-offs">Allocation changes and trade-offs</h2>
+<p>A separate instrumented binary uses stats_alloc over the system allocator, counting 10,000 calls after 5,000 warm-up operations. Values below are per record. Allocation bytes include growth. Reallocation deltas are shown separately in the <a href="../../benchmarks/phase2/allocations.csv">raw file</a>.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align: right;">Allocations</th>
+<th style="text-align: right;">Reallocations</th>
+<th style="text-align: right;">Bytes allocated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat</td>
+<td style="text-align: right;">18 → 3</td>
+<td style="text-align: right;">5 → 0</td>
+<td style="text-align: right;">1,281 → 198</td>
+</tr>
+<tr>
+<td>Nested</td>
+<td style="text-align: right;">59 → 3</td>
+<td style="text-align: right;">7 → 1</td>
+<td style="text-align: right;">5,461 → 682</td>
+</tr>
+</tbody>
+</table></div>
+<p>The old path built an owned JSON tree and serialized it. The new one validates and writes into a private buffer in the same visit. Borrowed keys, stack storage for up to eight map keys, reused normalization storage, grouped path lookups and no path stack when unnecessary reduce work. Wide maps still use randomized hashing. The stream reuses input and output storage. Escaped strings, masked values, cross-runtime conversions and output ownership still cost allocations. The measurements compare the complete change set. They cannot assign a separate speedup to each optimization.</p>
+<h2 id="performance-threads">Threads</h2>
+<p>Three processes per cell, 500,000 total flat events each, no affinity, 10,000 serial warm-up calls. Threads share one immutable policy with independent buffers and include thread creation time. The harness latency column for this sweep is a separate serial measurement. Wall time divided by aggregate events is not request latency under parallel load.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">rc.1/s</th>
+<th style="text-align: right;">Current/s</th>
+<th style="text-align: right;">Current CPU</th>
+<th style="text-align: right;">Current CV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">422,477</td>
+<td style="text-align: right;">1,148,180</td>
+<td style="text-align: right;">100.2%</td>
+<td style="text-align: right;">12.54%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">794,265</td>
+<td style="text-align: right;">2,500,668</td>
+<td style="text-align: right;">192.3%</td>
+<td style="text-align: right;">2.40%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,805,795</td>
+<td style="text-align: right;">4,491,411</td>
+<td style="text-align: right;">375.2%</td>
+<td style="text-align: right;">5.25%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2,350,927</td>
+<td style="text-align: right;">6,316,776</td>
+<td style="text-align: right;">730.9%</td>
+<td style="text-align: right;">9.25%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3,323,653</td>
+<td style="text-align: right;">6,437,218</td>
+<td style="text-align: right;">990.4%</td>
+<td style="text-align: right;">6.64%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Beyond eight workers, extra CPU delivered little additional median throughput here. The CLI keeps deterministic ordered writes and bounded read-ahead. Parallelize independent inputs at the caller.</p>
+<h2 id="performance-file-and-binding-observations">File and binding observations</h2>
+<p>These are supplementary <a href="../../benchmarks/verification.jsonl">archived</a> and <a href="../../benchmarks/phase2/process.jsonl">current CLI</a> runs. They lack the paired design above. One file-to-file pass per size includes launch and file-system behavior. Startup is the median of 21 one-record subprocesses and rose from 6.21 to 6.70 ms. Process CPU counters are too coarse for short files.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Lines</th>
+<th style="text-align: right;">rc.1/s</th>
+<th style="text-align: right;">Current/s</th>
+<th style="text-align: right;">Current seconds</th>
+<th style="text-align: right;">Peak B before → after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">87,695</td>
+<td style="text-align: right;">104,735</td>
+<td style="text-align: right;">0.00955</td>
+<td style="text-align: right;">5,234,688 → 5,140,480</td>
+</tr>
+<tr>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">309,029</td>
+<td style="text-align: right;">585,768</td>
+<td style="text-align: right;">0.01707</td>
+<td style="text-align: right;">5,586,944 → 5,148,672</td>
+</tr>
+<tr>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">445,663</td>
+<td style="text-align: right;">1,088,921</td>
+<td style="text-align: right;">0.09183</td>
+<td style="text-align: right;">5,578,752 → 5,128,192</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">482,567</td>
+<td style="text-align: right;">1,164,934</td>
+<td style="text-align: right;">0.85842</td>
+<td style="text-align: right;">5,206,016 → 5,525,504</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 134 MB run fell from 2.07225 s to 0.85842 s at 98.3% CPU, with a 319,488-byte higher peak. A sample of four sizes is evidence for roughly constant space on repeated records. Worst-case memory also depends on width, record size, expansion, and concurrent callers.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>100k calls per timed loop</th>
+<th style="text-align: right;">rc.1/s</th>
+<th style="text-align: right;">Current/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node raw JSON</td>
+<td style="text-align: right;">379,236</td>
+<td style="text-align: right;">734,353</td>
+</tr>
+<tr>
+<td>Node plain objects</td>
+<td style="text-align: right;">215,157</td>
+<td style="text-align: right;">290,609</td>
+</tr>
+<tr>
+<td>Wasm in Node</td>
+<td style="text-align: right;">387,081</td>
+<td style="text-align: right;">495,590</td>
+</tr>
+<tr>
+<td>Chrome Wasm flat</td>
+<td style="text-align: right;">423,729</td>
+<td style="text-align: right;">683,060</td>
+</tr>
+<tr>
+<td>Chrome Wasm nested</td>
+<td style="text-align: right;">170,882</td>
+<td style="text-align: right;">317,360</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../../benchmarks/phase2/bindings.jsonl">Bindings</a> · <a href="../../benchmarks/phase2/browser.jsonl">Browser</a>. Node raw and object calls took 1,362 and 3,441 ns on average. Snapshotting and JavaScript JSON conversions cost more than the raw path. Native batch creation adds validation and aggregate counts. In the <a href="../../benchmarks/phase2/batch.jsonl">batch trial</a> five timed loops of 128,000 records per width followed at least 5,000 warm-up records. At width 1, map won 739,012 vs 351,420/s. At widths 16 and 128 batch reached 798,124 and 831,024/s against map at 722,035 and 646,250/s. Use single calls for single records. Separate hosts, runtimes and clocks prevent inferring an exact FFI-only penalty.</p>
+<h2 id="performance-native-python-comparison">Native Python comparison</h2>
+<p>Same strict profile, same synthetic dict, object in and new object out, asserted equal before measurement. The old module calls the archived Windows binary through stdin. The new wheel reuses the compiled engine. Five rounds of 500 calls per case after ten warm-up calls, plus 500 separate latency samples. The old executable path is resolved before timing. These are within-process rounds except that the legacy adapter launches a fresh process per event. Most of the difference comes from removing repeated process creation. <a href="../../benchmarks/phase2/python.jsonl">Results</a> · <a href="../../benchmarks/phase2/python-first.jsonl">First pass with path resolution inside the loop</a> · <a href="../../benchmarks/phase2/python-repeat.jsonl">Repeat after resolving the path in advance</a>. The table uses the final wheel after a Python exception-handling cleanup. The earlier two runs reached 176,261 and 180,989 flat objects/s, against 151 and 155/s for rc.1. The final run is slower on flat events.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Shape</th>
+<th style="text-align: right;">rc.1/s</th>
+<th style="text-align: right;">Current/s</th>
+<th>p50 / p95 / p99 µs before</th>
+<th>p50 / p95 / p99 µs after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">165,514</td>
+<td>6,483 / 7,875.4 / 10,130.7</td>
+<td>5.9 / 9.9 / 12.3</td>
+</tr>
+<tr>
+<td>Nested</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">89,933</td>
+<td>6,630.7 / 8,744.9 / 9,777.8</td>
+<td>10.4 / 16.4 / 21.7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Longer native-only rounds of 50,000 calls produced 166,432 and 90,477 objects/s. Raw JSON produced 869,700 and 454,866/s. Batches of 128 over 500 calls reached 946,572 and 486,173/s. On the previous run, nested batches reached 384,422/s against 441,043/s for raw JSON. Measure the preferred width on the target application.</p>
+<p>A separate <a href="../../benchmarks/phase2/stability-first.jsonl">180-second soak</a> checked every output and changed count for <strong>124,685,440</strong> synthetic events, including Arabic text and nested email fields. One engine, 128 different rows repeated, 1,000 batch warm-up, 181 malformed-record probes and one resident-memory sample per second. RSS started at 25,264,128 B, ranged from 25,219,072 to 25,305,088 B and ended at 25,219,072 B. This includes Python and psutil. Sampling can miss transient peaks. The soak ran alongside other development work and was used for correctness and stability only.</p>
+<p>The <a href="../../benchmarks/phase2/stability.jsonl">final wheel soak</a> repeated that protocol for 240 seconds after the exception-handling cleanup. It verified every output for 178,161,920 events plus 241 malformed-input probes. RSS started at 25,231,360 bytes, remained between 25,210,880 and 25,292,800 bytes, and ended at 25,210,880 bytes. The 81,920-byte span is small on this workload. This is a minutes-long stress check, not a multi-day leak test.</p>
+<h2 id="performance-reproduction">Reproduction</h2>
+<p>Use the root working directory, Rust release toolchain, both local SDKs and Wasm, local Chrome and <code>python -m pip install psutil</code>. Preserve the supplied CSV and JSONL before rerunning. compare, stability and summarize write to benchmarks/phase2. The pinned original source archive is a local artifact and is deliberately absent from version control. The <a href="../../benchmarks/prepare.py">builder</a> verifies its SHA-256, copies only the same probe with the old lock and builds both variants. It accepts an alternate location via --baseline. Without the matching archive the historical pair cannot be reproduced.</p>
+<pre><code class="language-sh">python benchmarks/prepare.py
+python benchmarks/compare.py --diagnose
+python benchmarks/compare.py
+python benchmarks/stability.py --seconds 240
+python benchmarks/summarize.py
+python benchmarks/process.py
+node benchmarks/bindings.mjs --wasm
+node benchmarks/batch.mjs
+node benchmarks/browser.mjs
+</code></pre>
+<p>For the legacy comparison extract the original source and Windows native archives to separate trusted folders. Pass the extracted packages/python/logveil_local.py and logveil.exe paths as two positional arguments to <code>python benchmarks/python_sdk.py</code>. The CLI, SDK, browser and Python benchmarking programs print JSONL. To repeat the original unpinned runs invoke <code>cargo bench --locked -p logveil-core --bench records</code> three times in the extracted rc.1 project and once in the current tree. Avoid background builds while timing. On hosts without affinity support the comparison is unpinned. Repeat measurements with representative synthetic shapes, sustained concurrent traffic, multiple machines and controlled power states before setting performance budgets.</p></section>
+<section id="verification"><h1 id="verification-phase-2-verification">Phase 2 verification</h1>
+<p><a href="verification.json">Recorded counts and coverage</a> · <a href="cli-builds.json">Binary headers and SHA-256</a> · <a href="binding-coverage.json">SDK binding coverage</a></p>
+<p>The first local candidate recorded 26 Rust checks, three Python checks, four Node SDK tests, two Wasm tests, five framework tests and ten Chrome scenarios. This evaluation preserves those checks and reports separate scopes. Repeating scenarios under another runtime does not add distinct behaviors.</p>
+<h2 id="verification-test-scope">Test scope</h2>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result and scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust on Windows</td>
+<td>36 passed with the workspace command including the doc test and host Wasm-wrapper test. No failures or ignored tests. fmt, strict Clippy, locked release CLI and rustdoc passed.</td>
+</tr>
+<tr>
+<td>Rust on Linux</td>
+<td>34 core, configuration and CLI checks on each of x64 and emulated ARM64. Integration tests used the corresponding release CLI.</td>
+</tr>
+<tr>
+<td>Node and Wasm</td>
+<td>4 SDK plus 5 Wasm/bridge checks on Windows and both Linux executions. Includes compiled Wasm, byte counts, failure reset, max depth 96, overflow rejection, backpressure and broken asynchronous input.</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>11 passed on Windows and both Linux executions. Covers installed wheel on Windows, native module loading on Linux, TOML, malformed input, shared vectors, unchanged source, lazy iteration, short writes, errors and eight-thread use. Strict mypy passed.</td>
+</tr>
+<tr>
+<td>Developer workflows</td>
+<td>Five shared integration tests and ten independent consumers passed on Windows. The snippet runner validated the README JSON pair, both example policy formats, README/API Rust and TypeScript, and the Python examples. Original Node, Python logging and Rust tracing scripts also ran.</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>Ten scenarios each in Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2 and Edge 159 on Windows. All 40 passed. Production build, TS checks and ESLint passed.</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Both editor themes checked by axe for home, docs, benchmarks and playground with the rule editor visible. Tests reject stale output after invalid input, check local storage, fail-closed Wasm loading, offline use, keyboard navigation and visible changes. Chromium/Edge read back clipboard text with CRLF normalized. Firefox/WebKit observe the argument after a real successful write. All four compare the exact download and displayed JSON.</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>A pip-isolated build and a maturin environment build both succeeded. The wheel includes stubs, py.typed, notices and SBOM. The current local CLI/Node tarball passed extraction and native invocation. No uploads.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The additional property test compares the streaming JSON visitor byte-for-byte to the Value path and checks counters and a second pass. Additional regressions cover escaped duplicates beneath selected parents, wide maps past the inline threshold, rejection after partial buffer writes, invalid path lengths and duplicate normalized selectors, CLI overrides, replacement expansion, previously successful lines, and concurrent streams with independent counts. The <a href="#performance">performance study</a> covers large workloads, memory and malformed probes.</p>
+<h2 id="verification-coverage-boundaries">Coverage boundaries</h2>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th style="text-align: right;">Covered / total</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core lib + JSON + pipeline + policy</td>
+<td style="text-align: right;">654 / 688</td>
+<td>LLVM lines, 95.06%</td>
+</tr>
+<tr>
+<td>CLI</td>
+<td style="text-align: right;">139 / 143</td>
+<td>LLVM lines, 97.20%</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td style="text-align: right;">101 / 101</td>
+<td>LLVM lines, 100%</td>
+</tr>
+<tr>
+<td>Wasm wrapper in host test</td>
+<td style="text-align: right;">45 / 47</td>
+<td>LLVM lines, 95.74%</td>
+</tr>
+<tr>
+<td>Combined host Rust</td>
+<td style="text-align: right;">939 / 979</td>
+<td>cargo-llvm-cov 0.9.4, 95.91%</td>
+</tr>
+<tr>
+<td>N-API Rust</td>
+<td style="text-align: right;">48 / 51</td>
+<td>Separate instrumented DLL, 94.12%</td>
+</tr>
+<tr>
+<td>PyO3 Rust</td>
+<td style="text-align: right;">64 / 66</td>
+<td>Separate instrumented DLL, 96.97%</td>
+</tr>
+<tr>
+<td>Python SDK plus checkout compatibility module</td>
+<td style="text-align: right;">150 / 152</td>
+<td>coverage.py 7.18.0 statements, 98.68%</td>
+</tr>
+<tr>
+<td>Emitted Node SDK runtime</td>
+<td style="text-align: right;">97.20% lines</td>
+<td>Node test runner, 89.55% branches, 100% functions</td>
+</tr>
+</tbody>
+</table></div>
+<p>The host denominator is the Rust source files reported by LLVM, including any embedded unit tests. The two cdylib crates require instrumenting and loading actual host extensions. The separate probes run the existing SDK suites. Python and Node percentages measure their own wrappers. These denominators cannot be averaged. There is no browser JavaScript line-coverage figure or Wasm instruction coverage. Remaining gaps include OS failures, unreachable UTF-8 reconstruction guards, parser error formatting, some malformed report paths and Python's explicit executable argument rejection on the legacy function. Exercise real disk limits, assistive technology and long-running multi-tenant workloads before a stable release.</p>
+<h2 id="verification-platform-matrix">Platform matrix</h2>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>OS and CPU</th>
+<th>CLI</th>
+<th>SDK execution</th>
+<th>Qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows x64</td>
+<td>Native MSVC release and tests</td>
+<td>Native Node 24.19.0 and CPython 3.14.3 wheel</td>
+<td>Browser and example matrix on this host</td>
+</tr>
+<tr>
+<td>Windows ARM64</td>
+<td>Linked PE via aarch64-pc-windows-gnullvm. Cargo check for MSVC</td>
+<td>None</td>
+<td>Cross-build only. No Windows ARM device or ARM MSVC runtime test.</td>
+</tr>
+<tr>
+<td>Linux x64</td>
+<td>Cross-built musl ELF, ran under Kali WSL2 on x64</td>
+<td>GNU .so modules loaded in Node 24.19.0 and CPython 3.13.12</td>
+<td>CPU-native inside WSL2, no independent Linux machine</td>
+</tr>
+<tr>
+<td>Linux ARM64</td>
+<td>Cross-built musl ELF, QEMU userspace in WSL2</td>
+<td>GNU modules ran with ARM64 Node 24.19.0 and Debian CPython 3.13.5</td>
+<td>Emulation using QEMU 10.0.13 and a local Debian trixie runtime. No hardware performance inference.</td>
+</tr>
+<tr>
+<td>macOS Intel</td>
+<td>x86_64 Mach-O linked and header checked</td>
+<td>None</td>
+<td>Cross-build only, missing xcrun/Apple SDK warning</td>
+</tr>
+<tr>
+<td>macOS Apple Silicon</td>
+<td>arm64 Mach-O linked and header checked</td>
+<td>None</td>
+<td>Cross-build only, missing xcrun/Apple SDK warning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zig 0.15.2 and cargo-zigbuild 0.25.0 linked the non-MSVC Windows, macOS CLI and Linux GNU extension experiments. The Linux CLI builds used rust-lld. A linked file with the correct CPU header does not establish runtime behavior, signing, loader compatibility or distributability. The Linux tests loaded the cross-built extensions directly. Only Windows used an installed wheel. Playwright WebKit on Windows does not establish Safari compatibility. No hosted CI runner was invoked.</p>
+<h2 id="verification-reproduction">Reproduction</h2>
+<p>Follow <a href="../../README.md#build-the-workspace">source build</a>, <a href="../python.md">Python setup</a> and <a href="../../CONTRIBUTING.md">contributor checks</a>. Install PyYAML for the documentation checker. For coverage, use a fresh output directory in the project and the active local Python environment.</p>
+<pre><code class="language-sh">rustup component add llvm-tools-preview
+cargo install cargo-llvm-cov --locked --version 0.9.4
+cargo llvm-cov --workspace --locked --summary-only --json --output-path target/coverage.json
+cargo llvm-cov report --show-missing-lines
+python -m pip install coverage
+python -m coverage run --source=logveil_sdk,logveil_local -m unittest discover -s packages/python
+python -m coverage report -m
+node --experimental-test-coverage --test-coverage-include=&quot;**/packages/typescript/dist/index.js&quot; --test tests/sdk.test.mjs tests/bridge.test.mjs
+python scripts/coverage_bindings.py
+python scripts/verify_snippets.py
+python scripts/verify_samples.py
+python scripts/check_docs.py
+</code></pre>
+<p>The binding coverage helper uses Windows x64 DLLs. For Linux Rust tests, build with <code>cargo test --locked --tests --no-run -p logveil-core -p logveil-config -p logveil-cli --target x86_64-unknown-linux-musl</code> or the corresponding aarch64 triple. Use a compatible linker and set LOGVEIL_TEST_BIN to the target's absolute release CLI path or a QEMU wrapper before running each generated test executable. For Linux extensions, set PYO3_CROSS=1, PYO3_CROSS_PYTHON_VERSION=3.10 and PYO3_BUILD_EXTENSION_MODULE=1 and run <code>cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu -p logveil-node -p logveil-python</code> with the appropriate CPU. Test in a separate copy of the SDK package with the GNU module loaded as logveil.node or logveil_sdk/_native.so. Run the standard Python and Node suites there. On emulated Node use <code>--test-isolation=none</code> so tests run in the emulated process. Rebuild all six release CLI binaries before running <code>python scripts/check_platform_files.py</code>. The latter verifies headers only.</p></section>
+<section id="ux"><h1 id="ux-visual-and-interaction-review">Visual and interaction review</h1>
+<p><a href="gallery.html">Full comparison gallery</a> · <a href="screens/measurements.json">Viewport measurements</a> · <a href="concepts.html">Three design studies</a></p>
+<p>These are original Chrome renders of the local rc.1 site at the start of the review, after local fonts and Wasm loaded. Full-page captures extend below the viewport. The gallery's overview row uses top-aligned previews. Select any image for the complete page. The delivered source retains the same layout, typography, colors and identity. The only UI edits are skip-control keyboard behavior, provisional license wording, an unpublished-build warning and the historical benchmark label.</p>
+<p><img loading="lazy" alt="Overview at three sizes" src="screens/comparison.png" /></p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Desktop 1440 × 960</th>
+<th>Tablet 820 × 1180</th>
+<th>Mobile 390 × 844</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview</td>
+<td><a href="screens/desktop-home.png">desktop</a></td>
+<td><a href="screens/tablet-home.png">tablet</a></td>
+<td><a href="screens/mobile-home.png">mobile</a></td>
+</tr>
+<tr>
+<td>Playground</td>
+<td><a href="screens/desktop-playground.png">desktop</a></td>
+<td><a href="screens/tablet-playground.png">tablet</a></td>
+<td><a href="screens/mobile-playground.png">mobile</a></td>
+</tr>
+<tr>
+<td>Rules open</td>
+<td><a href="screens/desktop-rules.png">desktop</a></td>
+<td><a href="screens/tablet-rules.png">tablet</a></td>
+<td><a href="screens/mobile-rules.png">mobile</a></td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td><a href="screens/desktop-docs.png">desktop</a></td>
+<td><a href="screens/tablet-docs.png">tablet</a></td>
+<td><a href="screens/mobile-docs.png">mobile</a></td>
+</tr>
+<tr>
+<td>Benchmarks</td>
+<td><a href="screens/desktop-benchmarks.png">desktop</a></td>
+<td><a href="screens/tablet-benchmarks.png">tablet</a></td>
+<td><a href="screens/mobile-benchmarks.png">mobile</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ux-keep">Keep</h2>
+<ul>
+<li>The dark ink, paper background and folded line illustration make the homepage recognizable. The italic serif line adds contrast to the compact sans headings. The dark example gives immediate evidence of how the policy treats fields.</li>
+<li>Aligned input and output, local processing status, action counts and change highlighting support inspection. The editor clears stale results on invalid input and disables copy and download. Reusable examples demonstrate strict mode and Arabic data.</li>
+<li>Short transform and color transitions support state changes. The reduced-motion media rule suppresses movement. The site needs no looping illustration or panel animation.</li>
+<li>The source-build quick start, path rules and privacy limits are valuable reference pages. The historical benchmark caveat should stay visible.</li>
+</ul>
+<h2 id="ux-findings-and-proposed-changes">Findings and proposed changes</h2>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Observation</th>
+<th>Proposed acceptance check after approval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The homepage reaches 1,876 px desktop, 2,574 px tablet and 2,485 px phone. At 820 px the navigation collapses and the illustration moves between intro and example. The heading remains 84 px versus 86 px on desktop.</td>
+<td>Try a shallower tablet illustration or compact side placement. At 820 px show at least one changed field in the first viewport. Preserve the existing brand study until the name is settled.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>The playground is 1,053, 1,402 and 1,576 px high respectively. Stacked editors push the result and error context away from the input on small screens. The rules panel adds more distance.</td>
+<td>Test a persistent Input / Output switch with changed count and an announced error summary. Keep the last editor selection, caret and scroll position in volatile state. Leave downloads disabled for failed input.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>The original skip link could be bypassed with plain Tab on WebKit.</td>
+<td>The revised button is the first Tab stop and Enter moves focus into main. Confirm with VoiceOver and NVDA before release. Review editor escape behavior, access at 200% zoom and touch target spacing on physical devices.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Some mobile topic links and profile buttons measured under 44 CSS px high. This is an ergonomic observation, not a conformance finding.</td>
+<td>Expand touch areas where adjacent controls compete. Keep visible focus and the active topic when the menu closes.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>At 390 px, the 42 px docs title and navigation take space from the initial command. Long code needs local scrolling. Browser docs still foreground Rust and Node.</td>
+<td>Add a source-only language switch, a CPython path and a “first successful output” check. Test wrapping or local scrolling without truncating copy text.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Highlighting is useful but color alone can make a changed value hard to locate. Removal leaves no value to highlight.</td>
+<td>Add next-change navigation and screen-reader feedback for changes and removals. Never surface removed content in hover text or diagnostics.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Local timings fluctuate with the JavaScript runtime. The site still illustrates archived benchmarks.</td>
+<td>After approval, label per-call engine time separately from benchmark medians and include workload size, dispersion and a method link.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The automated matrix covers four routes, two themes, reduced motion on accessibility runs, horizontal overflow at 320 / 390 / 768 / 900 / 1280 px, keyboard navigation, clipboard and download actions, local-only behavior and failure handling. The capture sizes add independent layout evidence. Browser automation does not replace usability studies, physical-device testing or a manual assistive-technology audit.</p>
+<h2 id="ux-directions-for-owner-review">Directions for owner review</h2>
+<p><img loading="lazy" alt="Three standalone studies" src="screens/concepts.png" /></p>
+<p><strong>A · Field notes</strong> preserves the strongest current details and reduces the distance to a real event. <strong>B · Output first</strong> prioritizes the result and alternate mobile views for frequent users. <strong>C · Documentation first</strong> emphasizes installation and language choice. My recommendation is A for the home page, a prototype of B's small-screen interaction and C's onboarding sequence for documentation. These are static proposals only. No preferred name or concept has been applied.</p></section>
+<section id="naming"><h1 id="naming-product-naming-research-23-december-2026">Product naming research · 23 December 2026</h1>
+<p><strong>Recommendation for review — FieldShroud.</strong> It identifies the unit of protection and avoids implying free-text discovery. LogDrape is easier to say. TraceShroud has wider scope if the product later supports traces. No approval, registration, reservation or renaming has taken place.</p>
+<h2 id="naming-scorecard">Scorecard</h2>
+<p>Scores are editorial judgments on a 1–5 scale, equally weighted. A direct conflict excludes a name from the shortlist regardless of subjective appeal. All eight shortlisted names had no exact repository in the public results, no package record in the three registries and no registration in either RDAP check. An additional exact-name search surfaced no clear software match for those eight.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Name</th>
+<th style="text-align: right;">Originality</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Pronunciation</th>
+<th style="text-align: right;">Search</th>
+<th style="text-align: right;">Relevance</th>
+<th style="text-align: right;">/25</th>
+<th>Decision note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>FieldShroud</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">23</td>
+<td>FIELD-shrowd. Clear match to the feature. Test the consonant cluster with multilingual teams.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LogDrape</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">22</td>
+<td>LOG-drayp. Short and visually connected to the current folded mark. Drape has a home furnishings association.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>TraceShroud</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">21</td>
+<td>TRAYS-shrowd. Broad observability scope but trace support could be inferred.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Redactloom</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">21</td>
+<td>ree-DAKT-loom. Category is explicit. The double concept is slightly longer.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>TraceMuffle</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">20</td>
+<td>TRAYS-muh-ful. May suggest suppressing entire events.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>LogTuck</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">20</td>
+<td>LOG-tuck. Easy to spell, near a repository called logTucker.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Maskweft</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">19</td>
+<td>MASK-weft. Distinctive but an unfamiliar weaving term.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Redactide</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">19</td>
+<td>ree-DAK-tide. Ambiguous syllable boundary and unrelated OCR matches.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ties favor shorter spellings and fewer adjacent tools. Product strings alone do not establish trademark clearance. Check phonetic variants, target jurisdictions, reserved registry names, domain purchase eligibility and handles again before making a choice.</p>
+<h2 id="naming-supplied-names">Supplied names</h2>
+<p>All eight have an exact GitHub collision. <a href="https://aamirtechs.github.io/logshroud/">LogShroud</a> already filters log secrets. <a href="https://infinityq.ai/redactra">Redactra</a> is in data masking. <a href="https://pypi.org/project/veilix/">Veilix</a> is in privacy software. LogVanta is the least crowded supplied option by repository count after excluding the direct competitor, but has an <a href="https://github.com/vishalpro7/logvanta">exact project</a> and a <a href="https://www.dnb.com/business-directory/company-profiles/logvanta-too.4ddbca9225f1874f3774be38087e1f63">business listing</a>. VeilCore, Obscura, Privora and Maskora have existing software associations. Avoid all eight for now.</p>
+<h2 id="naming-public-lookup-evidence">Public lookup evidence</h2>
+<p>The first eight rows were supplied. The remaining 24 are newly proposed combinations, some of which proved to be in use. GitHub shows exact case-insensitive repository names on page one, then total substring hits. A plus sign means a lower bound. GitHub marked the Obscura and Privora results incomplete. Their exact conflicts were already present on the first page. GitHub has owner-scoped names. The checks do not reveal private repositories. For npm, crates.io, PyPI and the .com and .dev registries, Taken means an HTTP 200 metadata result. 404 means no public record at that endpoint. A 404 cannot guarantee registration. Each cell links to a live query. For software, the search used each quoted candidate with software, app, developer tools, logging and privacy, followed by exact searches for the finalists. The last column links to examples or records an inconclusive search.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>GitHub</th>
+<th>npm</th>
+<th>crates.io</th>
+<th>PyPI</th>
+<th>.com</th>
+<th>.dev</th>
+<th>Other use or conflict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Veilix</td>
+<td><a href="https://api.github.com/search/repositories?q=veilix+in:name&amp;per_page=100">9 / 15</a></td>
+<td><a href="https://registry.npmjs.org/veilix">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/veilix">404</a></td>
+<td><a href="https://pypi.org/pypi/veilix/json">Taken</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/veilix.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/veilix.dev">404</a></td>
+<td><a href="https://veilix.io/">VPN and privacy gateway</a></td>
+</tr>
+<tr>
+<td>Redactra</td>
+<td><a href="https://api.github.com/search/repositories?q=redactra+in:name&amp;per_page=100">3 / 11</a></td>
+<td><a href="https://registry.npmjs.org/redactra">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/redactra">404</a></td>
+<td><a href="https://pypi.org/pypi/redactra/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/redactra.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/redactra.dev">404</a></td>
+<td><a href="https://infinityq.ai/redactra">Data masking software</a></td>
+</tr>
+<tr>
+<td>LogVanta</td>
+<td><a href="https://api.github.com/search/repositories?q=logvanta+in:name&amp;per_page=100">1 / 2</a></td>
+<td><a href="https://registry.npmjs.org/logvanta">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logvanta">404</a></td>
+<td><a href="https://pypi.org/pypi/logvanta/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logvanta.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logvanta.dev">404</a></td>
+<td><a href="https://github.com/vishalpro7/logvanta">Identical repository name</a></td>
+</tr>
+<tr>
+<td>Obscura</td>
+<td><a href="https://api.github.com/search/repositories?q=obscura+in:name&amp;per_page=100">54+ / 1686</a></td>
+<td><a href="https://registry.npmjs.org/obscura">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/obscura">Taken</a></td>
+<td><a href="https://pypi.org/pypi/obscura/json">Taken</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/obscura.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/obscura.dev">Taken</a></td>
+<td><a href="https://benricemccarthy.com/obscura/privacy/">Established app and multiple packages</a></td>
+</tr>
+<tr>
+<td>Maskora</td>
+<td><a href="https://api.github.com/search/repositories?q=maskora+in:name&amp;per_page=100">3 / 10</a></td>
+<td><a href="https://registry.npmjs.org/maskora">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/maskora">404</a></td>
+<td><a href="https://pypi.org/pypi/maskora/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/maskora.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/maskora.dev">404</a></td>
+<td><a href="https://play.google.com/store/apps/details?id=osmi.maskora">Mail privacy app</a></td>
+</tr>
+<tr>
+<td>VeilCore</td>
+<td><a href="https://api.github.com/search/repositories?q=veilcore+in:name&amp;per_page=100">6 / 16</a></td>
+<td><a href="https://registry.npmjs.org/veilcore">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/veilcore">404</a></td>
+<td><a href="https://pypi.org/pypi/veilcore/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/veilcore.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/veilcore.dev">404</a></td>
+<td><a href="https://github.com/hunterincoming/veilcore">Existing software and repository</a></td>
+</tr>
+<tr>
+<td>LogShroud</td>
+<td><a href="https://api.github.com/search/repositories?q=logshroud+in:name&amp;per_page=100">1 / 1</a></td>
+<td><a href="https://registry.npmjs.org/logshroud">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logshroud">404</a></td>
+<td><a href="https://pypi.org/pypi/logshroud/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logshroud.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logshroud.dev">404</a></td>
+<td><a href="https://aamirtechs.github.io/logshroud/">Direct log-redaction competitor</a></td>
+</tr>
+<tr>
+<td>Privora</td>
+<td><a href="https://api.github.com/search/repositories?q=privora+in:name&amp;per_page=100">75+ / 148</a></td>
+<td><a href="https://registry.npmjs.org/privora">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/privora">404</a></td>
+<td><a href="https://pypi.org/pypi/privora/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/privora.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/privora.dev">Taken</a></td>
+<td><a href="https://apps.apple.com/us/app/privora/id6808679042">App and crowded namespace</a></td>
+</tr>
+<tr>
+<td>TraceLoom</td>
+<td><a href="https://api.github.com/search/repositories?q=traceloom+in:name&amp;per_page=100">22 / 30</a></td>
+<td><a href="https://registry.npmjs.org/traceloom">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/traceloom">404</a></td>
+<td><a href="https://pypi.org/pypi/traceloom/json">Taken</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/traceloom.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/traceloom.dev">404</a></td>
+<td><a href="https://traceloom.io/about/">Playwright testing service</a></td>
+</tr>
+<tr>
+<td>LogHush</td>
+<td><a href="https://api.github.com/search/repositories?q=loghush+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/loghush">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/loghush">404</a></td>
+<td><a href="https://pypi.org/pypi/loghush/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/loghush.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/loghush.dev">404</a></td>
+<td><a href="https://www.curseforge.com/minecraft/mc-mods/log-hush">Log Hush mod filters logs</a></td>
+</tr>
+<tr>
+<td>Censorly</td>
+<td><a href="https://api.github.com/search/repositories?q=censorly+in:name&amp;per_page=100">6 / 10</a></td>
+<td><a href="https://registry.npmjs.org/censorly">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/censorly">404</a></td>
+<td><a href="https://pypi.org/pypi/censorly/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/censorly.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/censorly.dev">404</a></td>
+<td><a href="https://microsoftedge.microsoft.com/addons/detail/hjgcibedhdconlmmmpdfljdlmdiagdmg">Browser extension</a></td>
+</tr>
+<tr>
+<td>Veilmark</td>
+<td><a href="https://api.github.com/search/repositories?q=veilmark+in:name&amp;per_page=100">17 / 26</a></td>
+<td><a href="https://registry.npmjs.org/veilmark">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/veilmark">404</a></td>
+<td><a href="https://pypi.org/pypi/veilmark/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/veilmark.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/veilmark.dev">404</a></td>
+<td><a href="https://pwg930.github.io/veilmark-beta/privacy.html">Detection service</a></td>
+</tr>
+<tr>
+<td>LogSilk</td>
+<td><a href="https://api.github.com/search/repositories?q=logsilk+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/logsilk">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logsilk">404</a></td>
+<td><a href="https://pypi.org/pypi/logsilk/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logsilk.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logsilk.dev">404</a></td>
+<td><a href="https://evobiosys.org/pitch/logsilk/">Software pitch</a></td>
+</tr>
+<tr>
+<td>TraceMuffle</td>
+<td><a href="https://api.github.com/search/repositories?q=tracemuffle+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/tracemuffle">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/tracemuffle">404</a></td>
+<td><a href="https://pypi.org/pypi/tracemuffle/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/tracemuffle.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/tracemuffle.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>Hushfield</td>
+<td><a href="https://api.github.com/search/repositories?q=hushfield+in:name&amp;per_page=100">6 / 6</a></td>
+<td><a href="https://registry.npmjs.org/hushfield">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/hushfield">404</a></td>
+<td><a href="https://pypi.org/pypi/hushfield/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/hushfield.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/hushfield.dev">404</a></td>
+<td><a href="https://rerley.itch.io/hushfield">Game and app</a></td>
+</tr>
+<tr>
+<td>Cloakline</td>
+<td><a href="https://api.github.com/search/repositories?q=cloakline+in:name&amp;per_page=100">3 / 3</a></td>
+<td><a href="https://registry.npmjs.org/cloakline">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/cloakline">404</a></td>
+<td><a href="https://pypi.org/pypi/cloakline/json">Taken</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/cloakline.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/cloakline.dev">404</a></td>
+<td><a href="https://www.piwheels.org/project/cloakline/">Python distribution</a></td>
+</tr>
+<tr>
+<td>Veiltrace</td>
+<td><a href="https://api.github.com/search/repositories?q=veiltrace+in:name&amp;per_page=100">8 / 10</a></td>
+<td><a href="https://registry.npmjs.org/veiltrace">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/veiltrace">404</a></td>
+<td><a href="https://pypi.org/pypi/veiltrace/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/veiltrace.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/veiltrace.dev">404</a></td>
+<td><a href="https://devpost.com/software/veiltrace">Existing app</a></td>
+</tr>
+<tr>
+<td>LogDrape</td>
+<td><a href="https://api.github.com/search/repositories?q=logdrape+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/logdrape">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logdrape">404</a></td>
+<td><a href="https://pypi.org/pypi/logdrape/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logdrape.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logdrape.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>Maskwell</td>
+<td><a href="https://api.github.com/search/repositories?q=maskwell+in:name&amp;per_page=100">2 / 6</a></td>
+<td><a href="https://registry.npmjs.org/maskwell">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/maskwell">404</a></td>
+<td><a href="https://pypi.org/pypi/maskwell/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/maskwell.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/maskwell.dev">404</a></td>
+<td><a href="https://pandacat.ai/maskwell">Privacy gateway</a></td>
+</tr>
+<tr>
+<td>Redactide</td>
+<td><a href="https://api.github.com/search/repositories?q=redactide+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/redactide">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/redactide">404</a></td>
+<td><a href="https://pypi.org/pypi/redactide/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/redactide.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/redactide.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>TraceShroud</td>
+<td><a href="https://api.github.com/search/repositories?q=traceshroud+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/traceshroud">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/traceshroud">404</a></td>
+<td><a href="https://pypi.org/pypi/traceshroud/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/traceshroud.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/traceshroud.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>Veilbyte</td>
+<td><a href="https://api.github.com/search/repositories?q=veilbyte+in:name&amp;per_page=100">0 / 5</a></td>
+<td><a href="https://registry.npmjs.org/veilbyte">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/veilbyte">404</a></td>
+<td><a href="https://pypi.org/pypi/veilbyte/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/veilbyte.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/veilbyte.dev">404</a></td>
+<td><a href="https://rumble.com/user/VeilByte/about">Creator handle and other repositories</a></td>
+</tr>
+<tr>
+<td>Scrubline</td>
+<td><a href="https://api.github.com/search/repositories?q=scrubline+in:name&amp;per_page=100">16 / 21</a></td>
+<td><a href="https://registry.npmjs.org/scrubline">Taken</a></td>
+<td><a href="https://crates.io/api/v1/crates/scrubline">404</a></td>
+<td><a href="https://pypi.org/pypi/scrubline/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/scrubline.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/scrubline.dev">404</a></td>
+<td><a href="https://apps.apple.com/iq/app/scrubline-mx/id6845428649">Mobile app</a></td>
+</tr>
+<tr>
+<td>FieldHush</td>
+<td><a href="https://api.github.com/search/repositories?q=fieldhush+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/fieldhush">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/fieldhush">404</a></td>
+<td><a href="https://pypi.org/pypi/fieldhush/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/fieldhush.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/fieldhush.dev">404</a></td>
+<td><a href="https://ko-fi.com/s/2a3182bb2a">Digital download title</a></td>
+</tr>
+<tr>
+<td>Redactloom</td>
+<td><a href="https://api.github.com/search/repositories?q=redactloom+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/redactloom">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/redactloom">404</a></td>
+<td><a href="https://pypi.org/pypi/redactloom/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/redactloom.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/redactloom.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>LogMantle</td>
+<td><a href="https://api.github.com/search/repositories?q=logmantle+in:name&amp;per_page=100">2 / 2</a></td>
+<td><a href="https://registry.npmjs.org/logmantle">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logmantle">404</a></td>
+<td><a href="https://pypi.org/pypi/logmantle/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logmantle.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logmantle.dev">404</a></td>
+<td><a href="https://github.com/orivstelq">Replicated logs project</a></td>
+</tr>
+<tr>
+<td>TraceSift</td>
+<td><a href="https://api.github.com/search/repositories?q=tracesift+in:name&amp;per_page=100">4 / 5</a></td>
+<td><a href="https://registry.npmjs.org/tracesift">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/tracesift">404</a></td>
+<td><a href="https://pypi.org/pypi/tracesift/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/tracesift.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/tracesift.dev">404</a></td>
+<td><a href="https://chromewebstore.google.com/detail/tracesift/onijimoofnaalimjkjmgnlbhjemocfin">Browser extension</a></td>
+</tr>
+<tr>
+<td>Maskweft</td>
+<td><a href="https://api.github.com/search/repositories?q=maskweft+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/maskweft">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/maskweft">404</a></td>
+<td><a href="https://pypi.org/pypi/maskweft/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/maskweft.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/maskweft.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>LogTuck</td>
+<td><a href="https://api.github.com/search/repositories?q=logtuck+in:name&amp;per_page=100">0 / 1</a></td>
+<td><a href="https://registry.npmjs.org/logtuck">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/logtuck">404</a></td>
+<td><a href="https://pypi.org/pypi/logtuck/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/logtuck.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/logtuck.dev">404</a></td>
+<td>Near GitHub hit logTucker</td>
+</tr>
+<tr>
+<td>FieldShroud</td>
+<td><a href="https://api.github.com/search/repositories?q=fieldshroud+in:name&amp;per_page=100">0 / 0</a></td>
+<td><a href="https://registry.npmjs.org/fieldshroud">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/fieldshroud">404</a></td>
+<td><a href="https://pypi.org/pypi/fieldshroud/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/fieldshroud.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/fieldshroud.dev">404</a></td>
+<td>No exact product surfaced</td>
+</tr>
+<tr>
+<td>Redactrail</td>
+<td><a href="https://api.github.com/search/repositories?q=redactrail+in:name&amp;per_page=100">1 / 1</a></td>
+<td><a href="https://registry.npmjs.org/redactrail">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/redactrail">404</a></td>
+<td><a href="https://pypi.org/pypi/redactrail/json">404</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/redactrail.com">404</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/redactrail.dev">404</a></td>
+<td><a href="https://github.com/dmtr-io/redactrail">Existing repository</a></td>
+</tr>
+<tr>
+<td>TraceVeil</td>
+<td><a href="https://api.github.com/search/repositories?q=traceveil+in:name&amp;per_page=100">20 / 25</a></td>
+<td><a href="https://registry.npmjs.org/traceveil">404</a></td>
+<td><a href="https://crates.io/api/v1/crates/traceveil">404</a></td>
+<td><a href="https://pypi.org/pypi/traceveil/json">Taken</a></td>
+<td><a href="https://rdap.verisign.com/com/v1/domain/traceveil.com">Taken</a></td>
+<td><a href="https://pubapi.registry.google/rdap/domain/traceveil.dev">404</a></td>
+<td><a href="https://play.google.com/store/apps/details?id=app.traceveil">Intelligence software</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Timestamped, minimized evidence is available for <a href="checks-github.jsonl">GitHub</a>, <a href="checks-npm.jsonl">npm</a>, <a href="checks-crates.jsonl">crates</a>, <a href="checks-pypi.jsonl">PyPI</a>, <a href="checks-com.jsonl">Verisign</a> and <a href="checks-dev.jsonl">Google Registry</a>. The <a href="../../scripts/research_names.py">optional research script</a> is separate from all product builds. It caches successful responses and retries indeterminate statuses. Searches used only public product names. No domains were probed for running services.</p></section>
+<section id="licensing"><h1 id="licensing-owner-decision-required-licensing">Owner decision required · licensing</h1>
+<p>This is an unpublished evaluation tree. The inherited LICENSE, Cargo and npm metadata reflect the <strong>provisional MIT choice from rc.1</strong>. They do not document owner approval. Do not distribute, create a release, accept external contributions under a chosen license or publish packages until RChefo decides. This note leaves the inherited text intact.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Benefits for LogVeil</th>
+<th>Obligations and considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://opensource.org/license/mit">MIT</a></td>
+<td>Short text, low integration cost in applications and SDKs.</td>
+<td>Preserve the copyright and permission notices in copies or substantial portions. No express patent license in the text.</td>
+</tr>
+<tr>
+<td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+<td>Express contributor patent grant within its defined scope and patent-litigation termination provision. Particularly useful for companies integrating native code.</td>
+<td>Supply license text, mark changed files, retain relevant notices and handle any upstream NOTICE under section 4. More process for redistributors. No general right to the brand.</td>
+</tr>
+<tr>
+<td><a href="https://doc.rust-lang.org/cargo/reference/manifest.html#the-license-and-license-file-fields">MIT OR Apache-2.0</a></td>
+<td>Recipients choose either option. Familiar to Rust integrators. Offers an Apache route to users concerned about patents.</td>
+<td>Maintain both license texts, consistent SPDX metadata and clear inbound contribution terms allowing both. Check third-party terms separately. Choosing MIT does not automatically confer the other option's express patent terms.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recommendation to consider</strong> — dual MIT OR Apache-2.0 for first-party code if the owner is comfortable licensing contributions under both. Apache-2.0 alone fits a preference for one explicit patent framework. MIT alone fits a preference for the shortest notice workflow. This is a technical licensing comparison, not jurisdiction-specific legal advice.</p>
+<p>After approval, align Cargo, npm and Python metadata, README, contributing policy, site footer, release staging, notices and historical release notes. Recheck the dependency inventory in each distribution, including fonts. No upstream license can be replaced by the first-party choice.</p></section>
+<section id="dependencies"><h1 id="dependencies-repository-and-dependency-review">Repository and dependency review</h1>
+<p>The <a href="dependencies.csv">inventory</a> resolves 123 external Cargo and 353 npm name/version entries. It includes build, platform, test and example dependencies. These counts describe the lockfiles. An artifact includes a subset. Run <code>python scripts/inventory.py</code> with a populated Cargo cache or network for missing dependency metadata. The Python SDK uses the standard library and Rust extension at runtime. Maturin is a build dependency. Development-only tools such as coverage.py, psutil, mypy, ruff and PyYAML are installed separately. The inventory excludes the compiler, system runtimes and the personal development environment.</p>
+<h2 id="dependencies-notice-findings">Notice findings</h2>
+<ul>
+<li>Two example dependencies lack npm license metadata. Both installed LICENSE texts identify Brian White and use MIT terms. The SHA-256 for <a href="https://www.npmjs.com/package/busboy/v/1.6.0">busboy 1.6.0</a> is <code>d06b5d27bbbbe22c36b1fd88406b1208876e2d37d795f5b8eaed951a459a3111</code>. For <a href="https://www.npmjs.com/package/streamsearch/v/1.1.0">streamsearch 1.1.0</a> it is <code>7c28463b739e2e73a49bf127d0bda427f8c55f0b37365a044c3c3f254716118b</code>. REVIEW in the CSV preserves that metadata gap. Recheck the files after upgrades.</li>
+<li>The web bundle uses local Geist, Instrument Serif and JetBrains Mono fonts under OFL-1.1. Preserve the bundled notices. The 14 MPL-2.0 records are axe and Lightning CSS tooling and platform packages. Keep them outside runtime bundles. The Unicode data terms for unicode-ident accompany its Rust license options. r-efi lists LGPL as one option alongside MIT and Apache. Review choices against actual target graphs.</li>
+<li>The <a href="../../scripts/notices.mjs">collector</a> read installed notice files for the Windows CLI plus Node addon (62), web plus Wasm (44), x64 Linux CLI (34) and the Python extension (28). No missing file warning on these builds. Four napi-rs components rely on the <a href="../release.md">pinned fallback text and provenance</a>. Counts may include build-time macros. The tool reads normal edges for the target, not every system component or source-level attribution.</li>
+<li>Regenerate <code>node scripts/notices.mjs --python</code> before wheel builds after dependency updates. The installed wheel includes THIRD-PARTY.txt and a CycloneDX SBOM. Web notices are part of the production build. Run <code>node scripts/stage.mjs</code> only for internal CLI/Node packaging. Recheck all notices after changing platform or license. A metadata inventory alone cannot settle legal compliance.</li>
+</ul>
+<h2 id="dependencies-local-repository-gates">Local repository gates</h2>
+<p>Root docs, Rust manifests, CLI, bindings, web sources, examples, lockfiles, scripts, issue forms and workflow definitions were reviewed for stale setup, identity, leakage and packaging assumptions. The <a href="../../.github/workflows/checks.yml">checks workflow</a> validates native builds, an actual wheel install, independent samples, docs, and Chromium/Firefox/WebKit. The <a href="../../.github/workflows/candidate.yml">manual candidate workflow</a> would upload native staging artifacts to GitHub if dispatched. It has not been run. Actions are pinned with read-only contents permissions. The maintenance configuration covers independent manifests. Local YAML and action-pin checks cannot establish hosted runner success.</p>
+<p>The name is unresolved, the <a href="#licensing">license</a> remains provisional, and historical rc.1 archives remain distinct from the current source. Keep packaging private. Before any distribution reconcile version identifiers, native wheel compatibility, artifact provenance, the private reporting channel and the third-party notices for the actual delivered contents. No public identity, new contributor terms or remote workflow execution is implied.</p></section></main></html>

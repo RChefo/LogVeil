@@ -1,0 +1,47 @@
+{
+  "crates/logveil-cli/src/main.rs": {
+    "count": 143,
+    "covered": 139,
+    "percent": 97.2027972027972
+  },
+  "crates/logveil-config/src/lib.rs": {
+    "count": 101,
+    "covered": 101,
+    "percent": 100.0
+  },
+  "crates/logveil-core/src/json.rs": {
+    "count": 222,
+    "covered": 209,
+    "percent": 94.14414414414416
+  },
+  "crates/logveil-core/src/lib.rs": {
+    "count": 284,
+    "covered": 273,
+    "percent": 96.12676056338029
+  },
+  "crates/logveil-core/src/pipeline.rs": {
+    "count": 129,
+    "covered": 119,
+    "percent": 92.24806201550388
+  },
+  "crates/logveil-core/src/policy.rs": {
+    "count": 53,
+    "covered": 53,
+    "percent": 100.0
+  },
+  "crates/logveil-runtime/src/lib.rs": {
+    "count": 240,
+    "covered": 223,
+    "percent": 92.91666666666667
+  },
+  "crates/logveil-wasm/src/lib.rs": {
+    "count": 47,
+    "covered": 45,
+    "percent": 95.74468085106383
+  },
+  "total": {
+    "count": 1219,
+    "covered": 1162,
+    "percent": 95.32403609515997
+  }
+}

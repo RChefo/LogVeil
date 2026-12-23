@@ -1,0 +1,9 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>io.github.rchefo</groupId><artifactId>logveil-parent</artifactId><version>0.1.0-rc.3</version></parent>
+  <artifactId>logveil-spring-boot</artifactId>
+  <dependencies>
+    <dependency><groupId>io.github.rchefo</groupId><artifactId>logveil-client</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId><version>4.1.4</version></dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,22 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0-rc.3"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+logveil-core = { path = "crates/logveil-core" }
+logveil-config = { path = "crates/logveil-config" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+strip = "debuginfo"

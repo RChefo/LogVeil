@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories:
+      - /
+      - /examples/standalone/rust
+      - /examples/standalone/tracing
+      - /benchmarks/probe
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /examples/integrations
+      - /examples/standalone/*
+      - /extensions/vscode
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /packages/python
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /integrations/go
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directory: /integrations/java
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

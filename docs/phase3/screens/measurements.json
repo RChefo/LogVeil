@@ -1,0 +1,275 @@
+[
+  {
+    "device": "desktop",
+    "route": "home",
+    "width": 1440,
+    "height": 1906,
+    "title": "Keep the logs.Veil the secrets."
+  },
+  {
+    "device": "desktop",
+    "route": "docs",
+    "width": 1440,
+    "height": 1526,
+    "title": "Quick start"
+  },
+  {
+    "device": "desktop",
+    "route": "playground",
+    "width": 1440,
+    "height": 1053,
+    "title": "Playground"
+  },
+  {
+    "device": "desktop",
+    "route": "benchmarks",
+    "width": 1440,
+    "height": 1459,
+    "title": "Benchmarks"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/rules",
+    "width": 1440,
+    "height": 1502,
+    "title": "Fields and paths"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/config",
+    "width": 1440,
+    "height": 1627,
+    "title": "Configuration"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/presets",
+    "width": 1440,
+    "height": 3059,
+    "title": "Policy presets"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/sdk",
+    "width": 1440,
+    "height": 1987,
+    "title": "SDK reference"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/runtime",
+    "width": 1440,
+    "height": 1169,
+    "title": "Async processing"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/clients",
+    "width": 1440,
+    "height": 1423,
+    "title": "Go, Java and Spring"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/integrations",
+    "width": 1440,
+    "height": 1735,
+    "title": "Integrations"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/errors",
+    "width": 1440,
+    "height": 1022,
+    "title": "Failure handling"
+  },
+  {
+    "device": "desktop",
+    "route": "docs/privacy",
+    "width": 1440,
+    "height": 1022,
+    "title": "Privacy limits"
+  },
+  {
+    "device": "tablet",
+    "route": "home",
+    "width": 820,
+    "height": 2462,
+    "title": "Keep the logs.Veil the secrets."
+  },
+  {
+    "device": "tablet",
+    "route": "docs",
+    "width": 820,
+    "height": 1638,
+    "title": "Quick start"
+  },
+  {
+    "device": "tablet",
+    "route": "playground",
+    "width": 820,
+    "height": 1180,
+    "title": "Playground"
+  },
+  {
+    "device": "tablet",
+    "route": "benchmarks",
+    "width": 820,
+    "height": 1346,
+    "title": "Benchmarks"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/rules",
+    "width": 820,
+    "height": 1640,
+    "title": "Fields and paths"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/config",
+    "width": 820,
+    "height": 1737,
+    "title": "Configuration"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/presets",
+    "width": 820,
+    "height": 3092,
+    "title": "Policy presets"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/sdk",
+    "width": 820,
+    "height": 2100,
+    "title": "SDK reference"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/runtime",
+    "width": 820,
+    "height": 1307,
+    "title": "Async processing"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/clients",
+    "width": 820,
+    "height": 1561,
+    "title": "Go, Java and Spring"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/integrations",
+    "width": 820,
+    "height": 1873,
+    "title": "Integrations"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/errors",
+    "width": 820,
+    "height": 1180,
+    "title": "Failure handling"
+  },
+  {
+    "device": "tablet",
+    "route": "docs/privacy",
+    "width": 820,
+    "height": 1180,
+    "title": "Privacy limits"
+  },
+  {
+    "device": "mobile",
+    "route": "home",
+    "width": 390,
+    "height": 2710,
+    "title": "Keep the logs.Veil the secrets."
+  },
+  {
+    "device": "mobile",
+    "route": "docs",
+    "width": 390,
+    "height": 1844,
+    "title": "Quick start"
+  },
+  {
+    "device": "mobile",
+    "route": "playground",
+    "width": 390,
+    "height": 1198,
+    "title": "Playground"
+  },
+  {
+    "device": "mobile",
+    "route": "benchmarks",
+    "width": 390,
+    "height": 1941,
+    "title": "Benchmarks"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/rules",
+    "width": 390,
+    "height": 1870,
+    "title": "Fields and paths"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/config",
+    "width": 390,
+    "height": 1957,
+    "title": "Configuration"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/presets",
+    "width": 390,
+    "height": 3841,
+    "title": "Policy presets"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/sdk",
+    "width": 390,
+    "height": 2593,
+    "title": "SDK reference"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/runtime",
+    "width": 390,
+    "height": 1575,
+    "title": "Async processing"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/clients",
+    "width": 390,
+    "height": 1887,
+    "title": "Go, Java and Spring"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/integrations",
+    "width": 390,
+    "height": 2191,
+    "title": "Integrations"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/errors",
+    "width": 390,
+    "height": 1306,
+    "title": "Failure handling"
+  },
+  {
+    "device": "mobile",
+    "route": "docs/privacy",
+    "width": 390,
+    "height": 1358,
+    "title": "Privacy limits"
+  }
+]

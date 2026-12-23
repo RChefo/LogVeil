@@ -1,0 +1,1 @@
+{"service":"checkout","status":200,"request":{"headers":{"Authorization":"DEMO","X-API-Key":"DEMO"},"body":{"users":[{"email":"demo@example.invalid","items":[{"cardNumber":"DEMO","quantity":3}]},{"session_id":42,"details":{"phone":"DEMO"}}]}},"trace":{"tags":["synthetic","ok"],"attempt":2}}

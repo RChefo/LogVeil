@@ -1,0 +1,16 @@
+{
+  "name": "@rchefo/logveil",
+  "private": true,
+  "version": "0.1.0-rc.3",
+  "description": "Local Node.js bindings for the LogVeil Rust engine",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "files": [
+    "dist", "LICENSE", "THIRD-PARTY.txt"
+  ],
+  "license": "MIT"
+}

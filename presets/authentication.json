@@ -1,0 +1,23 @@
+{
+  "redaction": {
+    "enabled": true,
+    "mode": "strict",
+    "fields": [
+      "otp",
+      "backupCodes",
+      "recoveryCode",
+      "id_token",
+      "passcode",
+      "assertion",
+      "totpSeed",
+      "webauthnResponse"
+    ]
+  },
+  "limits": {
+    "max_depth": 64,
+    "max_record_size": 1048576
+  },
+  "privacy": {
+    "telemetry": false
+  }
+}

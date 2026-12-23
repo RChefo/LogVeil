@@ -1,0 +1,44 @@
+[
+  {
+    "target": "x86_64-pc-windows-msvc",
+    "format": "PE",
+    "cpu": "x86_64",
+    "bytes": 1358848,
+    "sha256": "052245d59f6324dec11e2a9582ee5cd1ce133d55cf32f9ed80230d5b703faec9"
+  },
+  {
+    "target": "aarch64-pc-windows-gnullvm",
+    "format": "PE",
+    "cpu": "aarch64",
+    "bytes": 1137152,
+    "sha256": "26efa2ae6d7e727d35f79376f63488f92dc44621c88ff037d12cf78dd7378a95"
+  },
+  {
+    "target": "x86_64-unknown-linux-musl",
+    "format": "ELF",
+    "cpu": "x86_64",
+    "bytes": 2018544,
+    "sha256": "0e3761ed74fd928ead350ed89756360086286fc005163de5ef6fd06edca51891"
+  },
+  {
+    "target": "aarch64-unknown-linux-musl",
+    "format": "ELF",
+    "cpu": "aarch64",
+    "bytes": 1964664,
+    "sha256": "3181287ab319ea1be73815c1be3b38e2703f1f79df5c19aac207fe9bd0098b61"
+  },
+  {
+    "target": "x86_64-apple-darwin",
+    "format": "Mach-O",
+    "cpu": "x86_64",
+    "bytes": 1711704,
+    "sha256": "19d5b9396bc1319b6938e4a485dd33709a2bb6d606f26b1336466192c1011717"
+  },
+  {
+    "target": "aarch64-apple-darwin",
+    "format": "Mach-O",
+    "cpu": "aarch64",
+    "bytes": 1646816,
+    "sha256": "b3f8f29d2f4fd18f489ad7860cde87ca21f14cf9a27865d97fb33f6b3a21cc34"
+  }
+]

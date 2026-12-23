@@ -1,0 +1,12 @@
+{
+  "logveil-node": {
+    "count": 51,
+    "covered": 48,
+    "percent": 94.11764705882352
+  },
+  "logveil-python": {
+    "count": 66,
+    "covered": 64,
+    "percent": 96.96969696969697
+  }
+}

@@ -1,0 +1,10 @@
+{"case": "flat", "mode": "cli-object", "calls": 500, "width": 1, "records_s": [136, 155, 154, 155, 160], "median": 155, "p50_95_99_ns": [6619900, 7842400, 9053400]}
+{"case": "flat", "mode": "native-object", "calls": 500, "width": 1, "records_s": [160782, 181389, 180989, 174892, 182442], "median": 180989, "p50_95_99_ns": [5500, 5700, 6100]}
+{"case": "flat", "mode": "native-object-long", "calls": 50000, "width": 1, "records_s": [178480, 178543, 179289, 179717, 178781], "median": 178781, "p50_95_99_ns": [5500, 5600, 5800]}
+{"case": "flat", "mode": "native-json", "calls": 50000, "width": 1, "records_s": [893892, 830170, 970614, 856764, 939816], "median": 893892, "p50_95_99_ns": [1100, 1300, 1700]}
+{"case": "flat", "mode": "native-json-batch", "calls": 500, "width": 128, "records_s": [1001378, 964486, 954915, 720167, 914692], "median": 954915, "p50_95_99_ns": [138400, 260700, 271700]}
+{"case": "nested", "mode": "cli-object", "calls": 500, "width": 1, "records_s": [132, 120, 129, 136, 153], "median": 132, "p50_95_99_ns": [6728600, 8116000, 9284200]}
+{"case": "nested", "mode": "native-object", "calls": 500, "width": 1, "records_s": [93643, 96751, 96319, 76880, 79029], "median": 93643, "p50_95_99_ns": [10200, 10600, 13900]}
+{"case": "nested", "mode": "native-object-long", "calls": 50000, "width": 1, "records_s": [96056, 96018, 94878, 90984, 77408], "median": 94878, "p50_95_99_ns": [10100, 10300, 10600]}
+{"case": "nested", "mode": "native-json", "calls": 50000, "width": 1, "records_s": [434369, 406712, 441043, 457299, 484892], "median": 441043, "p50_95_99_ns": [2100, 3500, 3900]}
+{"case": "nested", "mode": "native-json-batch", "calls": 500, "width": 128, "records_s": [376834, 384422, 345241, 396510, 385143], "median": 384422, "p50_95_99_ns": [248600, 333300, 472100]}

@@ -1,0 +1,10 @@
+{
+  "redaction": {
+    "mode":"strict",
+    "fields":["internal_id"],
+    "rules":[
+      {"path":"env.DEMO_SECRET","action":{"type":"remove"}},
+      {"field":"customer_ref","action":{"type":"mask","keep_start":1,"keep_end":2}}
+    ]
+  }
+}

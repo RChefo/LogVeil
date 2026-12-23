@@ -1,0 +1,2 @@
+{"browser":"159.0.8154.113","dataset":"flat","count":100000,"ns_per_call":1556,"records_s":642674}
+{"browser":"159.0.8154.113","dataset":"nested","count":100000,"ns_per_call":3534,"records_s":282965}

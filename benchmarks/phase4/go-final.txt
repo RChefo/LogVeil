@@ -1,0 +1,11 @@
+goos: windows
+goarch: amd64
+pkg: github.com/RChefo/LogVeil/integrations/go
+cpu: AMD Ryzen 7 5700X 8-Core Processor
+BenchmarkPipe-16    	   10000	     33800 ns/op	     833 B/op	      12 allocs/op
+BenchmarkPipe-16    	   10000	     49221 ns/op	     833 B/op	      12 allocs/op
+BenchmarkPipe-16    	   10000	     48580 ns/op	     833 B/op	      12 allocs/op
+BenchmarkPipe-16    	   10000	     30456 ns/op	     833 B/op	      12 allocs/op
+BenchmarkPipe-16    	   10000	     36137 ns/op	     833 B/op	      12 allocs/op
+PASS
+ok  	github.com/RChefo/LogVeil/integrations/go	3.815s

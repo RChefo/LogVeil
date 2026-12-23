@@ -1,0 +1,5 @@
+version,case,records,allocs,reallocs,bytes_allocated,bytes_reallocated
+before,flat,10000,30000,0,1980000,0
+after,flat,10000,30000,0,1980000,0
+before,nested,10000,30000,10000,6820000,3230000
+after,nested,10000,30000,10000,6820000,3230000

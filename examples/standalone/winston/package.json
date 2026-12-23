@@ -1,0 +1,12 @@
+{
+  "name": "local-winston-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node main.mjs"
+  },
+  "dependencies": {
+    "@rchefo/logveil": "file:../../../packages/typescript",
+    "winston": "^3.19.0"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "name": "logveil",
+  "displayName": "LogVeil",
+  "publisher": "rchefo",
+  "icon": "icon.png",
+  "private": true,
+  "description": "Locally redact JSON and NDJSON in a read-only preview using the LogVeil Rust engine.",
+  "version": "0.1.0-rc.3",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "main": "./extension.cjs",
+  "type": "module",
+  "activationEvents": [
+    "onCommand:logveil.preview",
+    "onCommand:logveil.compare",
+    "onCommand:logveil.copy",
+    "onCommand:logveil.export",
+    "onCommand:logveil.profile",
+    "onCommand:logveil.clear"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "logveil.preview",
+        "title": "Preview Redacted JSON",
+        "category": "LogVeil"
+      },
+      {
+        "command": "logveil.compare",
+        "title": "Compare Selection with Redacted Output",
+        "category": "LogVeil"
+      },
+      {
+        "command": "logveil.copy",
+        "title": "Copy Redacted Output",
+        "category": "LogVeil"
+      },
+      {
+        "command": "logveil.export",
+        "title": "Export Redacted File",
+        "category": "LogVeil"
+      },
+      {
+        "command": "logveil.profile",
+        "title": "Select Redaction Profile",
+        "category": "LogVeil"
+      },
+      {
+        "command": "logveil.clear",
+        "title": "Clear Virtual Previews",
+        "category": "LogVeil"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "logveil.preview",
+          "when": "editorHasSelection || editorLangId == json || resourceExtname == .ndjson || resourceExtname == .jsonl",
+          "group": "logveil@1"
+        },
+        {
+          "command": "logveil.compare",
+          "when": "editorHasSelection || editorLangId == json || resourceExtname == .ndjson || resourceExtname == .jsonl",
+          "group": "logveil@2"
+        },
+        {
+          "command": "logveil.copy",
+          "when": "editorHasSelection || editorLangId == json || resourceExtname == .ndjson || resourceExtname == .jsonl",
+          "group": "logveil@3"
+        },
+        {
+          "command": "logveil.export",
+          "when": "editorHasSelection || editorLangId == json || resourceExtname == .ndjson || resourceExtname == .jsonl",
+          "group": "logveil@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "LogVeil",
+      "properties": {
+        "logveil.profile": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "standard",
+            "custom"
+          ],
+          "default": "strict",
+          "scope": "application",
+          "description": "Custom uses only your explicit fields and rules."
+        },
+        "logveil.fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "application",
+          "description": "Additional field names to redact everywhere."
+        },
+        "logveil.rules": {
+          "type": "array",
+          "default": [],
+          "scope": "application",
+          "description": "Ordered field or path rules. Example in extension README.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "action": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "remove",
+                      "redact",
+                      "replace",
+                      "mask",
+                      "email"
+                    ]
+                  },
+                  "keep_start": {
+                    "type": "integer"
+                  },
+                  "keep_end": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          }
+        },
+        "logveil.format": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "json",
+            "ndjson"
+          ],
+          "default": "auto",
+          "scope": "application",
+          "description": "Auto uses .ndjson and .jsonl extensions for streams."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "package": "vsce package --no-dependencies --allow-missing-repository --out ../../target/logveil.vsix"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.22"
+  }
+}

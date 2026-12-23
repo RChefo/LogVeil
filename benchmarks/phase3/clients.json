@@ -1,0 +1,58 @@
+{
+  "linux-x64": {
+    "image_config_digest": "aa85d1eb88a7f27713c4e05ea21b953701ffc5a7e2be7352c336d5cf0272326f",
+    "checks": [
+      {
+        "records": 10000,
+        "elapsed": [
+          1.3609393419974367,
+          1.327495256002294,
+          1.4525373810029123
+        ],
+        "median_records_s": 7348
+      },
+      {
+        "records": 10000,
+        "elapsed": [
+          1.3930587920040125,
+          1.4154342219990212,
+          1.1534757729968987
+        ],
+        "median_records_s": 7178
+      }
+    ]
+  },
+  "linux-arm64-qemu": {
+    "image_config_digest": "b9b7f558556a053326f91c16ec5e2ffc74bca6ca9bd8d15636d38892a4f38289",
+    "checks": [
+      {
+        "records": 10000,
+        "elapsed": [
+          1.2157399019997683,
+          1.4580219269992085,
+          1.328986297994561
+        ],
+        "median_records_s": 7525
+      },
+      {
+        "records": 10000,
+        "elapsed": [
+          1.5944140299980063,
+          1.830860207999649,
+          1.6072524750052253
+        ],
+        "median_records_s": 6222
+      }
+    ]
+  },
+  "go": {
+    "n": 10000,
+    "ns_per_op": 24946,
+    "bytes_per_op": 833,
+    "allocs_per_op": 12
+  },
+  "java": {
+    "n": 10000,
+    "elapsed_ns": 508643600
+  }
+}

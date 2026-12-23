@@ -1,0 +1,15 @@
+{
+  "name": "local-typescript-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc && node dist/main.js"
+  },
+  "dependencies": {
+    "@rchefo/logveil": "file:../../../packages/typescript"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^24"
+  }
+}

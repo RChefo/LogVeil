@@ -1,0 +1,7 @@
+[
+  {"options":{},"input":{"status":201,"e-mail":"demo@example.invalid","AUTHORIZATION":"DEMO"},"output":{"status":201,"e-mail":"d***@example.invalid","AUTHORIZATION":"[REDACTED]"}},
+  {"options":{"mode":"strict"},"input":[{"email":"demo@example.invalid","sessionID":42}],"output":[{"email":"[REDACTED]","sessionID":"[REDACTED]"}]},
+  {"options":{"mode":"custom","rules":[{"path":"accounts.*.رقم","action":{"type":"mask","keep_start":1,"keep_end":2}}]},"input":{"accounts":[{"رقم":"١٢٣٤٥٦"}],"ok":true},"output":{"accounts":[{"رقم":"١***٥٦"}],"ok":true}},
+  {"options":{"fields":["customer"],"replacement":"hidden","rules":[{"field":"debug","action":{"type":"remove"}},{"path":"meta.token","action":{"type":"replace","value":"omitted"}}]},"input":{"meta":{"token":"DEMO"},"customer":{"name":"DEMO"},"debug":"DEMO"},"output":{"meta":{"token":"omitted"},"customer":"hidden"}},
+  {"options":{},"input":{"password":null,"passwordHint":"synthetic","message":"free form"},"output":{"password":"[REDACTED]","passwordHint":"synthetic","message":"free form"}}
+]

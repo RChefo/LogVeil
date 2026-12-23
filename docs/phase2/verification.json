@@ -1,0 +1,100 @@
+{
+  "Rust LLVM lines": {
+    "crates/logveil-cli/src/main.rs": {
+      "count": 143,
+      "covered": 139,
+      "percent": 97.2027972027972
+    },
+    "crates/logveil-config/src/lib.rs": {
+      "count": 101,
+      "covered": 101,
+      "percent": 100.0
+    },
+    "crates/logveil-core/src/json.rs": {
+      "count": 222,
+      "covered": 209,
+      "percent": 94.14414414414416
+    },
+    "crates/logveil-core/src/lib.rs": {
+      "count": 284,
+      "covered": 273,
+      "percent": 96.12676056338029
+    },
+    "crates/logveil-core/src/pipeline.rs": {
+      "count": 129,
+      "covered": 119,
+      "percent": 92.24806201550388
+    },
+    "crates/logveil-core/src/policy.rs": {
+      "count": 53,
+      "covered": 53,
+      "percent": 100.0
+    },
+    "crates/logveil-wasm/src/lib.rs": {
+      "count": 47,
+      "covered": 45,
+      "percent": 95.74468085106383
+    },
+    "total": {
+      "count": 979,
+      "covered": 939,
+      "percent": 95.91419816138918
+    }
+  },
+  "Rust binding lines": {
+    "logveil-node": {
+      "count": 51,
+      "covered": 48,
+      "percent": 94.11764705882352
+    },
+    "logveil-python": {
+      "count": 66,
+      "covered": 64,
+      "percent": 96.96969696969697
+    }
+  },
+  "Python coverage.py statements": {
+    "covered_lines": 150,
+    "num_statements": 152,
+    "percent_covered": 98.6842105263158,
+    "percent_covered_display": "99",
+    "missing_lines": 2,
+    "excluded_lines": 0,
+    "percent_statements_covered": 98.6842105263158,
+    "percent_statements_covered_display": "99"
+  },
+  "node:test coverage": "index.js   |  97.20 |    89.55 |  100.00 | 95-97 137",
+  "passed": {
+    "Windows Rust": 36,
+    "aarch64-unknown-linux-musl": 34,
+    "x86_64-unknown-linux-musl": 34
+  },
+  "browser cases": {
+    "Chromium": 10,
+    "Firefox": 10,
+    "WebKit": 10,
+    "Edge": 10
+  },
+  "independent consumers": [
+    "rust",
+    "tracing",
+    "javascript",
+    "typescript",
+    "express",
+    "fastify",
+    "nestjs",
+    "pino",
+    "winston",
+    "python"
+  ],
+  "Linux x64 SDK": [
+    "pass 9",
+    "Ran 11 tests",
+    "OK"
+  ],
+  "Linux arm64 SDK": [
+    "Ran 11 tests",
+    "pass 9",
+    "OK"
+  ]
+}

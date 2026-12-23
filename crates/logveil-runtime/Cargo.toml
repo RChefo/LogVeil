@@ -1,0 +1,20 @@
+[package]
+name = "logveil-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Bounded asynchronous processing and policy updates for LogVeil"
+
+[dependencies]
+logveil-core.workspace = true
+logveil-config.workspace = true
+tokio = { version = "1", features = ["rt","sync","io-util","time","macros"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread","io-std","signal"] }
+
+[lints]
+workspace = true

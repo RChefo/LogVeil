@@ -1,0 +1,114 @@
+{"version": "phase2", "startup_ns": 10275300}
+{"version": "rc2", "startup_ns": 9333400}
+{"version": "buffer16", "startup_ns": 15767000}
+{"version": "buffer16", "startup_ns": 9409600}
+{"version": "rc2", "startup_ns": 8365500}
+{"version": "phase2", "startup_ns": 7828100}
+{"version": "phase2", "startup_ns": 7430800}
+{"version": "rc2", "startup_ns": 8880100}
+{"version": "buffer16", "startup_ns": 7910800}
+{"version": "buffer16", "startup_ns": 7684200}
+{"version": "rc2", "startup_ns": 7562700}
+{"version": "phase2", "startup_ns": 9037800}
+{"version": "phase2", "startup_ns": 7840800}
+{"version": "rc2", "startup_ns": 8238400}
+{"version": "buffer16", "startup_ns": 7881500}
+{"version": "buffer16", "startup_ns": 9908700}
+{"version": "rc2", "startup_ns": 9866300}
+{"version": "phase2", "startup_ns": 9051100}
+{"version": "phase2", "startup_ns": 8215400}
+{"version": "rc2", "startup_ns": 8870900}
+{"version": "buffer16", "startup_ns": 8416700}
+{"version": "buffer16", "startup_ns": 7084000}
+{"version": "rc2", "startup_ns": 9052400}
+{"version": "phase2", "startup_ns": 8478300}
+{"version": "phase2", "startup_ns": 8384600}
+{"version": "rc2", "startup_ns": 10118900}
+{"version": "buffer16", "startup_ns": 8518900}
+{"version": "buffer16", "startup_ns": 8653500}
+{"version": "rc2", "startup_ns": 7630500}
+{"version": "phase2", "startup_ns": 9433500}
+{"version": "phase2", "startup_ns": 8987200}
+{"version": "rc2", "startup_ns": 7469800}
+{"version": "buffer16", "startup_ns": 8261700}
+{"version": "buffer16", "startup_ns": 7435800}
+{"version": "rc2", "startup_ns": 7622100}
+{"version": "phase2", "startup_ns": 8000100}
+{"version": "phase2", "startup_ns": 8350900}
+{"version": "rc2", "startup_ns": 7730000}
+{"version": "buffer16", "startup_ns": 7882600}
+{"version": "buffer16", "startup_ns": 7619000}
+{"version": "rc2", "startup_ns": 8877300}
+{"version": "phase2", "startup_ns": 8685800}
+{"version": "phase2", "startup_ns": 7004100}
+{"version": "rc2", "startup_ns": 7122500}
+{"version": "buffer16", "startup_ns": 7536800}
+{"version": "buffer16", "startup_ns": 6909400}
+{"version": "rc2", "startup_ns": 7339600}
+{"version": "phase2", "startup_ns": 10385200}
+{"version": "phase2", "startup_ns": 10836800}
+{"version": "rc2", "startup_ns": 9492700}
+{"version": "buffer16", "startup_ns": 9003800}
+{"version": "buffer16", "startup_ns": 9358300}
+{"version": "rc2", "startup_ns": 10610300}
+{"version": "phase2", "startup_ns": 9274900}
+{"version": "phase2", "startup_ns": 8537600}
+{"version": "rc2", "startup_ns": 7931400}
+{"version": "buffer16", "startup_ns": 9411000}
+{"version": "buffer16", "startup_ns": 9260800}
+{"version": "rc2", "startup_ns": 7671700}
+{"version": "phase2", "startup_ns": 7105100}
+{"version": "phase2", "startup_ns": 7252500}
+{"version": "rc2", "startup_ns": 7333200}
+{"version": "buffer16", "startup_ns": 7687200}
+{"version": "buffer16", "startup_ns": 8318100}
+{"version": "rc2", "startup_ns": 9467600}
+{"version": "phase2", "startup_ns": 6967200}
+{"version": "phase2", "startup_ns": 6967100}
+{"version": "rc2", "startup_ns": 7586100}
+{"version": "buffer16", "startup_ns": 7453000}
+{"version": "buffer16", "startup_ns": 7690700}
+{"version": "rc2", "startup_ns": 7621800}
+{"version": "phase2", "startup_ns": 8291400}
+{"version": "phase2", "startup_ns": 7019300}
+{"version": "rc2", "startup_ns": 8282400}
+{"version": "buffer16", "startup_ns": 7151600}
+{"version": "buffer16", "startup_ns": 8313100}
+{"version": "rc2", "startup_ns": 7598400}
+{"version": "phase2", "startup_ns": 8368800}
+{"version": "phase2", "startup_ns": 8213000}
+{"version": "rc2", "startup_ns": 8507900}
+{"version": "buffer16", "startup_ns": 8821800}
+{"version": "buffer16", "startup_ns": 8849800}
+{"version": "rc2", "startup_ns": 10763000}
+{"version": "phase2", "startup_ns": 8448600}
+{"version": "phase2", "startup_ns": 8479400}
+{"version": "rc2", "startup_ns": 7657000}
+{"version": "buffer16", "startup_ns": 9558600}
+{"version": "buffer16", "startup_ns": 7536800}
+{"version": "rc2", "startup_ns": 8619800}
+{"version": "phase2", "startup_ns": 7449600}
+{"version": "phase2", "startup_ns": 7692900}
+{"version": "rc2", "startup_ns": 7594100}
+{"version": "buffer16", "startup_ns": 8217400}
+{"version": "phase2", "seconds": 0.9140504000024521, "peak_bytes": 5095424, "records_s": 1094032, "cpu_pct": 97.4}
+{"version": "rc2", "seconds": 0.8588663999980781, "peak_bytes": 5197824, "records_s": 1164325, "cpu_pct": 96.4}
+{"version": "buffer16", "seconds": 0.8968165000042063, "peak_bytes": 5152768, "records_s": 1115055, "cpu_pct": 99.3}
+{"version": "buffer16", "seconds": 0.9158263999997871, "peak_bytes": 5328896, "records_s": 1091910, "cpu_pct": 99.0}
+{"version": "rc2", "seconds": 0.9027977000005194, "peak_bytes": 5496832, "records_s": 1107668, "cpu_pct": 91.7}
+{"version": "phase2", "seconds": 0.8934499000024516, "peak_bytes": 5099520, "records_s": 1119257, "cpu_pct": 99.7}
+{"version": "phase2", "seconds": 0.9824272999976529, "peak_bytes": 5095424, "records_s": 1017887, "cpu_pct": 90.7}
+{"version": "rc2", "seconds": 1.4018588999970234, "peak_bytes": 5103616, "records_s": 713339, "cpu_pct": 89.2}
+{"version": "buffer16", "seconds": 1.3572665999963647, "peak_bytes": 5054464, "records_s": 736775, "cpu_pct": 92.1}
+{"version": "buffer16", "seconds": 1.0643781000035233, "peak_bytes": 5222400, "records_s": 939516, "cpu_pct": 95.4}
+{"version": "rc2", "seconds": 1.0092969000033918, "peak_bytes": 5595136, "records_s": 990789, "cpu_pct": 91.3}
+{"version": "phase2", "seconds": 0.8992340000040713, "peak_bytes": 5521408, "records_s": 1112058, "cpu_pct": 100.8}
+{"version": "phase2", "seconds": 0.9104910000023665, "peak_bytes": 5095424, "records_s": 1098308, "cpu_pct": 92.7}
+{"version": "rc2", "seconds": 0.9147435999984737, "peak_bytes": 5103616, "records_s": 1093203, "cpu_pct": 95.7}
+{"version": "buffer16", "seconds": 0.9835856999998214, "peak_bytes": 5054464, "records_s": 1016688, "cpu_pct": 95.3}
+{"version": "buffer16", "seconds": 0.9428579999948852, "peak_bytes": 5070848, "records_s": 1060605, "cpu_pct": 94.5}
+{"version": "rc2", "seconds": 0.862921500003722, "peak_bytes": 5521408, "records_s": 1158854, "cpu_pct": 96.0}
+{"version": "phase2", "seconds": 0.9128186000016285, "peak_bytes": 5595136, "records_s": 1095508, "cpu_pct": 95.9}
+{"version": "phase2", "seconds": 0.9931252999958815, "peak_bytes": 5595136, "records_s": 1006922, "cpu_pct": 97.5}
+{"version": "rc2", "seconds": 0.9814821999971173, "peak_bytes": 5120000, "records_s": 1018867, "cpu_pct": 93.9}
+{"version": "buffer16", "seconds": 0.9182291999968584, "peak_bytes": 5537792, "records_s": 1089053, "cpu_pct": 98.7}

@@ -1,0 +1,17 @@
+{
+  "name": "local-nestjs-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node main.mjs"
+  },
+  "dependencies": {
+    "@rchefo/logveil": "file:../../../packages/typescript",
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/platform-express": "^11.2.15",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "supertest": "^7.3.2"
+  }
+}

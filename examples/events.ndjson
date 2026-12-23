@@ -1,0 +1,3 @@
+{"username":"RChefo","email":"demo@example.invalid","password":"DEMO_PASSWORD","authorization":"DEMO_TOKEN","status":200}
+{"event":"worker.start","env":{"DEMO_SECRET":"DEMO","REGION":"test"},"args":[{"sessionId":"DEMO_SESSION"}]}
+{"name":"مستخدم تجريبي","phone":"DEMO_PHONE","status":201}

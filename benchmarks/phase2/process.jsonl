@@ -1,0 +1,5 @@
+{"startup_one_record_ms_median": 6.702500002575107}
+{"records": 1000, "seconds": 0.00955, "records_s": 104735, "MB_s": 14.03, "peak_bytes": 5140480, "cpu_seconds": 0.0, "cpu_percent_one_core": null}
+{"records": 10000, "seconds": 0.01707, "records_s": 585768, "MB_s": 78.49, "peak_bytes": 5148672, "cpu_seconds": 0.015625, "cpu_percent_one_core": 91.5}
+{"records": 100000, "seconds": 0.09183, "records_s": 1088921, "MB_s": 145.92, "peak_bytes": 5128192, "cpu_seconds": 0.078125, "cpu_percent_one_core": 85.1}
+{"records": 1000000, "seconds": 0.85842, "records_s": 1164934, "MB_s": 156.1, "peak_bytes": 5525504, "cpu_seconds": 0.84375, "cpu_percent_one_core": 98.3}

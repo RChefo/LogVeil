@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "logveil-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocations = ["dep:stats_alloc"]
+
+[dependencies]
+logveil-core = { path = "../../crates/logveil-core" }
+stats_alloc = { version = "0.1.10", optional = true }
+cpu-time = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

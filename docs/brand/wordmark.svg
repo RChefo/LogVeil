@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 52" fill="#15241d">
+<title>LogVeil</title>
+<path d="M0 6h9l13 32h-9zM12 6h7l3.2 8-3.5 8.6zM30 6h9L26 38h-9z"/>
+<g fill="none" stroke="#15241d" stroke-width="4.5">
+<path d="M49 9v27h16"/>
+<ellipse cx="76" cy="27" rx="8.8" ry="9.6"/>
+<ellipse cx="98" cy="27" rx="8.4" ry="9.6"/>
+<path d="M106.5 16v21q0 9-9 9-6 0-8-5M111 9l10 27h2l10-27M136 26h17q0-9-8.5-9-9.5 0-9.5 10t9.5 10q6 0 8-5M161 16v22m0-30v4m10-4v30"/>
+</g></svg>

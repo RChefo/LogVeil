@@ -1,0 +1,8 @@
+{
+    "tool":  "Go assembler",
+    "state":  "Initialized",
+    "command":  "go test -count=1 -cover ./...",
+    "threads":  1,
+    "cpu_seconds":  0,
+    "age_seconds":  238
+}

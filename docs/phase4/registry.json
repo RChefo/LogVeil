@@ -1,0 +1,87 @@
+{
+  "npm": {
+    "url": "https://registry.npmjs.org/@rchefo%2flogveil",
+    "status": 404,
+    "utc": "2026-12-23T21:06:12.207947+00:00"
+  },
+  "npm_wasm": {
+    "url": "https://registry.npmjs.org/@rchefo%2flogveil-wasm",
+    "status": 404,
+    "utc": "2026-12-23T21:06:17.234784+00:00"
+  },
+  "owner": {
+    "url": "https://registry.npmjs.org/-/user/org.couchdb.user:rchefo",
+    "status": 401,
+    "utc": "2026-12-23T21:06:18.702844+00:00"
+  },
+  "python": {
+    "url": "https://pypi.org/pypi/logveil-sdk/json",
+    "status": 404,
+    "utc": "2026-12-23T21:06:20.092397+00:00"
+  },
+  "logveil": {
+    "url": "https://crates.io/api/v1/crates/logveil",
+    "status": 404,
+    "utc": "2026-12-23T21:06:21.762589+00:00"
+  },
+  "logveil-core": {
+    "url": "https://crates.io/api/v1/crates/logveil-core",
+    "status": 404,
+    "utc": "2026-12-23T21:06:23.400243+00:00"
+  },
+  "logveil-runtime": {
+    "url": "https://crates.io/api/v1/crates/logveil-runtime",
+    "status": 404,
+    "utc": "2026-12-23T21:06:25.020349+00:00"
+  },
+  "logveil-cli": {
+    "url": "https://crates.io/api/v1/crates/logveil-cli",
+    "status": 404,
+    "utc": "2026-12-23T21:06:26.662205+00:00"
+  },
+  "logveil-config": {
+    "url": "https://crates.io/api/v1/crates/logveil-config",
+    "status": 404,
+    "utc": "2026-12-23T21:06:28.307123+00:00"
+  },
+  "logveil-wasm": {
+    "url": "https://crates.io/api/v1/crates/logveil-wasm",
+    "status": 404,
+    "utc": "2026-12-23T21:06:29.647700+00:00"
+  },
+  "logveil-python": {
+    "url": "https://crates.io/api/v1/crates/logveil-python",
+    "status": 404,
+    "utc": "2026-12-23T21:06:31.254954+00:00"
+  },
+  "logveil-node": {
+    "url": "https://crates.io/api/v1/crates/logveil-node",
+    "status": 404,
+    "utc": "2026-12-23T21:06:32.877169+00:00"
+  },
+  "marketplace": {
+    "url": "https://marketplace.visualstudio.com/items?itemName=rchefo.logveil",
+    "status": 404,
+    "utc": "2026-12-23T21:06:34.365144+00:00"
+  },
+  "logveil-client": {
+    "url": "https://repo.maven.apache.org/maven2/io/github/rchefo/logveil-client/maven-metadata.xml",
+    "status": 404,
+    "utc": "2026-12-23T21:06:35.935083+00:00"
+  },
+  "logveil-spring-boot": {
+    "url": "https://repo.maven.apache.org/maven2/io/github/rchefo/logveil-spring-boot/maven-metadata.xml",
+    "status": 404,
+    "utc": "2026-12-23T21:06:37.442264+00:00"
+  },
+  "logveil-parent": {
+    "url": "https://repo.maven.apache.org/maven2/io/github/rchefo/logveil-parent/maven-metadata.xml",
+    "status": 404,
+    "utc": "2026-12-23T21:06:38.940362+00:00"
+  },
+  "go": {
+    "url": "https://proxy.golang.org/github.com/!r!chefo/!log!veil/integrations/go/@v/list",
+    "status": 404,
+    "utc": "2026-12-23T21:06:41.853897+00:00"
+  }
+}

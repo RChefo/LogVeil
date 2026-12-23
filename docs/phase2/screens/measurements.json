@@ -1,0 +1,167 @@
+[
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 960,
+    "route": "home",
+    "scrollWidth": 1440,
+    "scrollHeight": 1876,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "86px"
+  },
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 960,
+    "route": "docs",
+    "scrollWidth": 1440,
+    "scrollHeight": 1207,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "60px"
+  },
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 960,
+    "route": "playground",
+    "scrollWidth": 1440,
+    "scrollHeight": 1053,
+    "smallControls": [
+      "LogVeil",
+      "Standard",
+      "Strict",
+      "Custom"
+    ],
+    "title": "54px"
+  },
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 960,
+    "route": "benchmarks",
+    "scrollWidth": 1440,
+    "scrollHeight": 1451,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "60px"
+  },
+  {
+    "device": "tablet",
+    "width": 820,
+    "height": 1180,
+    "route": "home",
+    "scrollWidth": 820,
+    "scrollHeight": 2574,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "84px"
+  },
+  {
+    "device": "tablet",
+    "width": 820,
+    "height": 1180,
+    "route": "docs",
+    "scrollWidth": 820,
+    "scrollHeight": 1200,
+    "smallControls": [
+      "LogVeil",
+      "Quick start",
+      "Fields and paths",
+      "Configuration",
+      "Rust and Node.js",
+      "Failure handling",
+      "Privacy limits"
+    ],
+    "title": "42px"
+  },
+  {
+    "device": "tablet",
+    "width": 820,
+    "height": 1180,
+    "route": "playground",
+    "scrollWidth": 820,
+    "scrollHeight": 1402,
+    "smallControls": [
+      "LogVeil",
+      "Standard",
+      "Strict",
+      "Custom"
+    ],
+    "title": "36px"
+  },
+  {
+    "device": "tablet",
+    "width": 820,
+    "height": 1180,
+    "route": "benchmarks",
+    "scrollWidth": 820,
+    "scrollHeight": 1342,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "42px"
+  },
+  {
+    "device": "mobile",
+    "width": 390,
+    "height": 844,
+    "route": "home",
+    "scrollWidth": 390,
+    "scrollHeight": 2485,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "51.87px"
+  },
+  {
+    "device": "mobile",
+    "width": 390,
+    "height": 844,
+    "route": "docs",
+    "scrollWidth": 390,
+    "scrollHeight": 1519,
+    "smallControls": [
+      "LogVeil",
+      "Quick start",
+      "Fields and paths",
+      "Configuration",
+      "Rust and Node.js",
+      "Failure handling",
+      "Privacy limits"
+    ],
+    "title": "42px"
+  },
+  {
+    "device": "mobile",
+    "width": 390,
+    "height": 844,
+    "route": "playground",
+    "scrollWidth": 390,
+    "scrollHeight": 1576,
+    "smallControls": [
+      "LogVeil",
+      "Standard",
+      "Strict",
+      "Custom"
+    ],
+    "title": "36px"
+  },
+  {
+    "device": "mobile",
+    "width": 390,
+    "height": 844,
+    "route": "benchmarks",
+    "scrollWidth": 390,
+    "scrollHeight": 1647,
+    "smallControls": [
+      "LogVeil"
+    ],
+    "title": "42px"
+  }
+]

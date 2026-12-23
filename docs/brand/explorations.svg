@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="406" viewBox="0 0 1110 406">
+<defs>
+<pattern id="halftone" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#f06838"/></pattern>
+<path id="wave" d="M0 90Q130 -70 198 50T385 20"/>
+</defs>
+<g font-family="Segoe UI,sans-serif" font-size="27" font-weight="600">
+<path fill="#f2eee4" d="M0 0h370v406H0z"/>
+<g transform="translate(32 32)" fill="#242423"><path d="M0 0h32v8H0zM0 12h21v8H0zM0 24h32v8H0z"/><path fill="#bc4526" d="M13 12h24v8H13z"/><text x="47" y="26">LogVeil</text>
+<text y="83" font-family="monospace" font-size="12">01   /   PRINT ROOM</text>
+<text y="161" font-family="Georgia,serif" font-size="50" font-weight="400">Logs worth</text><text y="214" font-family="Georgia,serif" font-size="50" font-style="italic" font-weight="400">keeping.</text>
+<rect y="272" width="305" height="24"/><rect y="305" width="204" height="24" fill="#bc4526"/></g>
+<path fill="#141615" d="M370 0h370v406H370z"/>
+<g transform="translate(402 32)" fill="#f7f5ec"><path d="M0 0h7v32H0zM26 0h7v32h-7zM13 0h7v32h-7z" fill="#f06838"/><text x="47" y="26" font-family="monospace">LogVeil</text>
+<text y="83" font-family="monospace" font-size="12">02   /   DATA GRID</text>
+<text y="161" font-size="45" letter-spacing="-2">CLEAN LOGS.</text><text y="210" font-size="45" letter-spacing="-2">LOCAL ONLY.</text>
+<rect y="248" width="305" height="88" fill="url(#halftone)"/><rect y="273" width="128" height="32" fill="#f06838"/></g>
+<path fill="#f8f9f4" d="M740 0h370v406H740z"/>
+<g transform="translate(772 32)" fill="#15241d">
+<path d="M0 1h10l10 25-4 7H13zM14 1h8l3 8-4 10zM28 1h9L24 33h-8z"/>
+<text x="47" y="26" letter-spacing="-1.6">LogVeil</text>
+<text y="83" font-family="monospace" font-size="12">03   /   FOLDED TRACE</text>
+<text y="161" font-size="49" letter-spacing="-3">Keep the logs.</text><text y="214" font-family="Georgia,serif" font-size="47" font-weight="400" letter-spacing="-3" font-style="italic" fill="#216542">Veil the secrets.</text></g>
+<g transform="translate(740 278)" fill="none" stroke="#216542" stroke-width="2">
+<use href="#wave"/><use href="#wave" y="5"/><use href="#wave" y="10"/><use href="#wave" y="15"/><use href="#wave" y="20"/><use href="#wave" y="25"/><use href="#wave" y="30"/><use href="#wave" y="35"/><use href="#wave" y="40" stroke="#92cc55" stroke-width="7"/></g>
+</g></svg>

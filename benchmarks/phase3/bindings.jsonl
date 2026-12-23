@@ -1,0 +1,3 @@
+{"label":"node-json","count":100000,"ns_per_call":1683,"records_s":594152}
+{"label":"node-object","count":100000,"ns_per_call":8223,"records_s":121611}
+{"label":"wasm-in-node","count":100000,"ns_per_call":2795,"records_s":357787}

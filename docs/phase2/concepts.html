@@ -1,0 +1,37 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>LogVeil · Art direction studies</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#e6e6e2;max-width:1240px;color:#1c2820;font:17px/1.5 system-ui,sans-serif;padding:3vw}h1,h2,p{margin:0}small,code,pre{font:14px/1.65 ui-monospace,Consolas,monospace}section{margin-top:32px;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:22px 5%;font-size:16px;border-bottom:1px solid #7e847969}article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:5%}h2{font-size:clamp(42px,4.8vw,70px);line-height:1;letter-spacing:-.056em;margin-bottom:22px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(13px,1.4vw,17px)}b{letter-spacing:-.05em;font-size:22px}.a{background:#fffbed;color:#12352e}.a h2{font:normal clamp(43px,5.1vw,80px)/.96 Georgia,serif}.a pre{padding:30px 0;border-block:2px solid}.a strong{background:#d7edb6}.b{color:#e7eeff;background:#111724}.b h2{font-size:clamp(40px,4vw,60px)}.b pre{background:#202a3e;padding:22px}.b em{color:#86e2ec;font-style:normal}.b small{color:#9ab6ff}.c{background:white;color:#231a3a}.c header{background:#383079;color:white}.c h2{font-size:clamp(40px,4.5vw,66px)}.c article{grid-template-columns:1fr 1.2fr}.c pre{border-left:4px solid #6453d6;padding:20px;background:#f5f4fc;color:#31248f}footer{padding:15px 0 8px}a{color:inherit}@media(max-width:720px){article,.c article{grid-template-columns:1fr;gap:16px}header{font-size:12px}body{font-size:15px}}
+</style>
+<small><a href="gallery.html">← Current design</a> &nbsp; / &nbsp; PRIVATE STUDIES</small>
+<h1>Three directions for review</h1>
+<p>Static composition studies. Navigation and controls are illustrative. The existing name is used for scale.</p>
+<section class="a"><header><b>LogVeil</b><span>Guide &nbsp; · &nbsp; Try locally &nbsp; · &nbsp; API</span></header><article>
+<div><small>01 &nbsp; / &nbsp; FIELD NOTES</small><h2>Keep the<br>useful parts.</h2><p>Choose what stays in your logs.<br>Redact selected fields locally.</p></div>
+<pre>event       "user.login"
+email       <strong>"d***@example.invalid"</strong>
+password    <strong>"[REDACTED]"</strong>
+status      200
+
+02 changed  /  standard</pre></article></section>
+<footer><b>A &nbsp; Field notes</b> &nbsp; Editorial serif headlines, leaf-green replacements and a compact record inset. Keeps the warm, approachable character.</footer>
+<section class="b"><header><b>LogVeil</b><small>PLAYGROUND &nbsp; / &nbsp; DOCS</small></header><article>
+<div><small>02 &nbsp; / &nbsp; STRICT</small><h2>See what<br>leaves the app.</h2><p>Inspect one local event before sending it to a logger.</p></div>
+<pre>  request &nbsp; · &nbsp; JSON
+  {
+    "method": "GET",
+<em>    "token": "[REDACTED]",</em>
+    "status": 200
+  }
+<small>  1 match      1 change</small></pre></article></section>
+<footer><b>B &nbsp; Output first</b> &nbsp; A high-density, dark workspace. Show the result first on small screens with one switch back to input.</footer>
+<section class="c"><header><b>LogVeil</b><span>Rust &nbsp; / &nbsp; Node &nbsp; / &nbsp; Python</span></header><article>
+<div><small>03 &nbsp; / &nbsp; QUICK START</small><h2>Redact at<br>the source.</h2><p>Start with a local build. Check your first redacted event in the same view.</p></div>
+<div><strong>Rust &nbsp; · &nbsp; local path dependency</strong>
+<pre>let engine = Redactor::default();
+let result = engine.redact_json(raw)?;</pre>
+<code>→ &nbsp;{"token":"[REDACTED]"}</code></div></article></section>
+<footer><b>C &nbsp; Documentation first</b> &nbsp; A language-led entry point in indigo. Prioritize a verified first run and carry the same selection into the API guide.</footer>
+</html>

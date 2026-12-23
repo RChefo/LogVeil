@@ -1,0 +1,11 @@
+{
+  "name": "@rchefo/logveil-wasm",
+  "version": "0.1.0-rc.3",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "types": "./engine/logveil.d.ts", "import": "./engine/logveil.js" },
+    "./module.wasm": "./engine/logveil_bg.wasm"
+  },
+  "files": ["engine","THIRD-PARTY.txt","LICENSE"]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "logveil-workspace",
+  "private": true,
+  "version": "0.1.0-rc.3",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/typescript",
+    "packages/compat",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "vite apps/web --host 127.0.0.1",
+    "build:web": "tsc -p apps/web && vite build apps/web && node scripts/notices.mjs --web",
+    "preview": "vite preview apps/web --host 127.0.0.1",
+    "test:web": "playwright test",
+    "build:wasm": "node scripts/wasm.mjs",
+    "test:wasm": "node --test tests/wasm.test.mjs tests/bridge.test.mjs",
+    "build:sdk": "node scripts/native.mjs && tsc -p packages/typescript",
+    "test:action":"node --test tests/action.test.mjs",
+    "test:sdk": "node --test tests/sdk.test.mjs",
+    "check:sdk": "tsc -p packages/typescript --noEmit",
+    "lint": "eslint .",
+    "stage": "node scripts/stage.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10",
+    "globals": "^16",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "^8.4.5"
+  }
+}

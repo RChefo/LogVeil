@@ -1,0 +1,2 @@
+{"client": "go", "modes": ["badprobe", "exchange", "gone", "partial", "shutdown", "startup"], "remaining": 0, "recovered": true, "parent_exit_reaped": true, "elapsed_s": 8.763}
+{"client": "java", "modes": ["badprobe", "exchange", "gone", "partial", "shutdown", "startup"], "remaining": 0, "recovered": true, "parent_exit_reaped": true, "elapsed_s": 7.785}

@@ -1,0 +1,17 @@
+name: Feature proposal
+description: Suggest a change to the engine, integrations or documentation.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What should a developer be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Synthetic example and proposed behavior
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Compatibility, privacy and performance implications

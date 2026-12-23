@@ -1,0 +1,37 @@
+name: LogVeil
+description: Redact a workspace JSON or NDJSON file locally with the packaged Rust WebAssembly module
+inputs:
+  input:
+    description: Existing workspace-relative file
+    required: true
+  output:
+    description: New workspace-relative file
+    required: true
+  format:
+    description: json or ndjson
+    default: ndjson
+  profile:
+    description: strict or standard when no config is supplied
+    default: strict
+  config:
+    description: Optional workspace-relative JSON policy replacing the profile
+    default: ''
+outputs:
+  records:
+    description: Accepted events
+    value: ${{ steps.process.outputs.records }}
+  changed:
+    description: Changed fields
+    value: ${{ steps.process.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - id: process
+      shell: bash
+      env:
+        LOGVEIL_INPUT: ${{ inputs.input }}
+        LOGVEIL_OUTPUT: ${{ inputs.output }}
+        LOGVEIL_FORMAT: ${{ inputs.format }}
+        LOGVEIL_PROFILE: ${{ inputs.profile }}
+        LOGVEIL_CONFIG: ${{ inputs.config }}
+      run: node "$GITHUB_ACTION_PATH/run.mjs"

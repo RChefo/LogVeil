@@ -1,0 +1,24 @@
+{
+  "redaction": {
+    "enabled": true,
+    "mode": "strict",
+    "fields": [
+      "patient",
+      "patientId",
+      "medicalRecordNumber",
+      "mrn",
+      "diagnosis",
+      "clinicalNotes",
+      "dateOfBirth",
+      "insuranceId",
+      "prescription"
+    ]
+  },
+  "limits": {
+    "max_depth": 64,
+    "max_record_size": 1048576
+  },
+  "privacy": {
+    "telemetry": false
+  }
+}

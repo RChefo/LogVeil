@@ -1,0 +1,22 @@
+[build-system]
+requires = ["maturin>=1.12,<2"]
+build-backend = "maturin"
+
+[project]
+name = "logveil-sdk"
+version = "0.1.0rc3"
+requires-python = ">=3.10"
+description = "Local evaluation of native LogVeil bindings"
+classifiers = ["Private :: Do Not Upload"]
+
+[project.optional-dependencies]
+otel = ["opentelemetry-sdk>=1.46,<2"]
+
+[tool.maturin]
+manifest-path = "../../crates/logveil-python/Cargo.toml"
+python-source = "src"
+python-packages = ["logveil_sdk", "logveil_local"]
+module-name = "logveil_sdk._native"
+strip = true
+locked = true
+include = [{ path = "src/logveil_sdk/THIRD-PARTY.txt", format = "wheel" }]

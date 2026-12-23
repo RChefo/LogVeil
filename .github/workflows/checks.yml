@@ -1,0 +1,115 @@
+name: Checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: rustup default stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26'
+          cache: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Resolve the installed Apple SDK
+        if: runner.os == 'macOS'
+        run: |
+          sdk=$(xcrun --sdk macosx --show-sdk-path)
+          test -d "$sdk"
+          echo "SDKROOT=$sdk" >> "$GITHUB_ENV"
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release -p logveil-cli
+      - run: npm ci
+      - run: npm run build:sdk
+      - run: npm run check:sdk
+      - run: npm run test:sdk
+      - run: python scripts/check_clients.py
+      - run: python -m pip install psutil
+      - run: python scripts/check_lifecycle.py
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --locked --version 0.2.130
+      - run: npm run build:wasm
+      - run: npm run test:wasm
+      - run: npm run test:action
+      - run: npm test --prefix extensions/vscode
+      - uses: ./integrations/action
+        id: redact
+        with:
+          input: examples/events.ndjson
+          output: clean.ndjson
+          config: examples/logveil.json
+      - run: python -c "from pathlib import Path; s=Path('clean.ndjson').read_text(encoding='utf-8'); assert '[REDACTED]' in s and 'DEMO_' not in s"
+      - run: npm ci --prefix examples/integrations
+      - run: npm test --prefix examples/integrations
+      - run: python -m pip install mypy pyyaml "opentelemetry-sdk>=1.46,<2"
+      - run: python -m pip wheel ./packages/python --no-deps --wheel-dir target/wheels
+      - run: python -c "from pathlib import Path; import subprocess,sys; wheel, = Path('target/wheels').glob('logveil_sdk-*.whl'); subprocess.run([sys.executable,'-m','pip','install','--no-index',wheel],check=True)"
+      - run: python -m unittest discover -s packages/python
+      - run: python -m unittest discover -s integrations/opentelemetry
+      - run: python -m mypy --strict packages/python/src
+      - run: python scripts/verify_samples.py
+      - run: python scripts/verify_snippets.py
+      - run: python scripts/check_docs.py
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: rustup default stable
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --locked --version 0.2.130
+      - run: npm ci
+      - run: npm run build:sdk
+      - run: npm run build:wasm
+      - run: npm run test:wasm
+      - run: npm ci --prefix extensions/vscode
+      - run: npm run package --prefix extensions/vscode
+      - run: npm run lint
+      - run: npm run build:web
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:web
+  container:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, arch: amd64, target: x86_64-unknown-linux-musl}
+          - {os: ubuntu-24.04-arm, arch: arm64, target: aarch64-unknown-linux-musl}
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo build --release --locked -p logveil-cli --target ${{ matrix.target }}
+      - run: python3 integrations/docker/prepare.py --arch ${{ matrix.arch }}
+      - run: docker build -t logveil:local --build-arg TARGETARCH=${{ matrix.arch }} target/docker-context
+      - run: python3 integrations/docker/test.py

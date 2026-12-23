@@ -1,0 +1,13 @@
+{
+  "name": "local-express-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node main.mjs"
+  },
+  "dependencies": {
+    "@rchefo/logveil": "file:../../../packages/typescript",
+    "express": "^5.3.0",
+    "supertest": "^7.3.2"
+  }
+}
