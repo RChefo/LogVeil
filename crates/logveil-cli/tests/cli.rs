@@ -9,19 +9,22 @@ fn run(dir: &TempDir, args: &[&str], stdin: &str, code: i32) -> Output {
     // An explicit runtime path permits exercising the release binary under WSL.
     let binary = std::env::var_os("LOGVEIL_TEST_BIN")
         .unwrap_or_else(|| env!("CARGO_BIN_EXE_logveil").into());
-    let mut child = Command::new(binary)
+    // A rejected config can exit before a post-spawn write reaches stdin.
+    // Queue the entire small fixture before launch, then close the writer.
+    assert!(
+        stdin.len() <= 512,
+        "use a streaming producer for larger fixtures"
+    );
+    let (input, mut writer) = std::io::pipe().unwrap();
+    writer.write_all(stdin.as_bytes()).unwrap();
+    drop(writer);
+    let child = Command::new(binary)
         .current_dir(dir.path())
         .args(args)
-        .stdin(Stdio::piped())
+        .stdin(input)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stdin.as_bytes())
         .unwrap();
     let result = child.wait_with_output().unwrap();
     assert_eq!(result.status.code(), Some(code), "{:?}", result.stderr);
@@ -151,6 +154,7 @@ fn profile_overrides_and_config_failures_are_explicit() {
     let reject = run(&dir, &["redact", "-c", "bad.toml"], event, 2);
     assert!(reject.stdout.is_empty());
     assert!(String::from_utf8_lossy(&reject.stderr).contains("telemetry"));
+    assert!(!String::from_utf8_lossy(&reject.stderr).contains("demo@example.invalid"));
     fs::write(dir.path().join("bad.toml"), "DEMO_PRIVATE".repeat(5500)).unwrap();
     let reject = run(&dir, &["validate-config", "-c", "bad.toml"], "", 2);
     assert!(String::from_utf8_lossy(&reject.stderr).contains("65536"));

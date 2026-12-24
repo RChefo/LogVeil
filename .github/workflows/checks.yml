@@ -6,7 +6,12 @@ on:
         description: Run the full suite, all native jobs or one native environment
         type: choice
         default: all
-        options: [all, native, windows-2025, ubuntu-24.04, macos-15, macos-26, xcode-27, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
+        options: [all, native, windows-2025, ubuntu-24.04, macos-15, macos-26, macos-latest, xcode-27, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
+      apple_silicon:
+        description: Standard hosted ARM64 image for full and native runs
+        type: choice
+        default: xcode-27
+        options: [xcode-27, macos-latest, macos-26, macos-15]
 concurrency:
   group: checks-${{ github.ref }}-${{ inputs.target }}
   cancel-in-progress: false
@@ -19,7 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((inputs.target == 'all' || inputs.target == 'native') && '["windows-2025","ubuntu-24.04","xcode-27","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
+        os: >-
+          ${{ fromJSON((inputs.target == 'all' || inputs.target == 'native')
+            && format('["windows-2025","ubuntu-24.04","{0}","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]', inputs.apple_silicon)
+            || format('["{0}"]', inputs.target)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -62,6 +70,8 @@ jobs:
       - run: npm run check:sdk
       - run: npm run test:sdk
       - run: python scripts/check_clients.py
+        env:
+          LOGVEIL_CI_MAVEN_MIRROR: ${{ runner.os == 'Linux' && '1' || '0' }}
       - run: python -m pip install psutil
       - run: python scripts/check_lifecycle.py
       - if: runner.os == 'Windows'
