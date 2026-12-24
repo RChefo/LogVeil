@@ -7,31 +7,36 @@
   <a href="https://rchefo.github.io/LogVeil/"><strong>Website</strong></a> &nbsp;·&nbsp;
   <a href="https://rchefo.github.io/LogVeil/#/playground"><strong>Playground</strong></a> &nbsp;·&nbsp;
   <a href="#install"><strong>Install</strong></a> &nbsp;·&nbsp;
-  <a href="https://rchefo.github.io/LogVeil/#/docs"><strong>Docs</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/RChefo/LogVeil/releases"><strong>Releases</strong></a>
+  <a href="https://rchefo.github.io/LogVeil/#/docs"><strong>Docs</strong></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/RChefo/LogVeil/actions/workflows/checks.yml"><img src="https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main" alt="Latest manual Checks run on main"></a>
   <a href="https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4"><img src="docs/readme/preview.svg" alt="Public preview v0.1.0-rc.4"></a>
-  <a href="LICENSE"><img src="docs/readme/license.svg" alt="MIT OR Apache-2.0"></a>
 </p>
 
 **LogVeil redacts sensitive fields before JSON reaches your logs.** Keep the event name, status and timing you need to debug a request. Mask an email, replace a token or remove a field entirely. One Rust engine applies your policy locally, with no telemetry.
 
 <a href="https://rchefo.github.io/LogVeil/#/playground">
   <picture>
+    <source media="(max-width: 600px)" srcset="docs/readme/login.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/profiles.webp">
     <img src="docs/readme/profiles.gif" width="100%" alt="A login event before and after redaction. Standard masks the email and replaces the token. Strict replaces both. A custom rule removes email. The login event and status 200 stay intact.">
   </picture>
 </a>
 
-**[Try a synthetic event →](https://rchefo.github.io/LogVeil/#/playground)** &nbsp; [Product tour](docs/readme/README.md) · [SDK examples](#use-an-sdk) · [Benchmarks](#performance) · [Privacy limits](#privacy-limits)
+<p align="center">
+  <a href="https://rchefo.github.io/LogVeil/#/playground"><strong>Try it →</strong></a> ·
+  <a href="docs/readme/README.md">Tour</a> ·
+  <a href="#use-an-sdk">SDKs</a> ·
+  <a href="#performance">Benchmarks</a> ·
+  <a href="#privacy-limits">Limits</a>
+</p>
 
 ## Why LogVeil?
 
 - **Keep context.** Match keys across objects and arrays, or target a path like `users.*.email`. Matching handles Unicode, case differences and common separators.
-- **Share one policy.** Compile TOML or JSON once. Apply the same rules in a service, a pipeline, the browser and your editor.
+- **Share one policy.** Compile TOML or JSON once. Reuse rules across a service, a pipeline, the browser and your editor.
 - **Handle failures explicitly.** Malformed JSON, duplicate keys and invalid policies produce errors. Drop the failed event. Never log the original as a fallback.
 
 ## Install
@@ -196,7 +201,7 @@ action = { type = "mask", keep_start = 0, keep_end = 2 }
 
 Save as `logveil.toml`, run `logveil validate-config` and apply with `logveil redact -c logveil.toml`. Explore [ten presets](presets/README.md), [custom replacements](docs/api.md) and [matching rules](https://rchefo.github.io/LogVeil/#/docs/rules).
 
-## In your editor
+## VS Code and Chefo IDE
 
 [Install the verified VSIX](extensions/vscode/README.md), select JSON or NDJSON and run **LogVeil: Compare Selection with Redacted Output**. Compare shows the original beside a read-only result. Copy the processed output or export to a new file.
 
@@ -269,6 +274,8 @@ Open the loopback URL printed by Vite. Run `node examples/node.mjs` or `cargo ru
 
 Found an unexpected match? [Open an issue](https://github.com/RChefo/LogVeil/issues) with a **synthetic** reproduction. Report security concerns [privately](SECURITY.md#report-privately). The preview is in feature freeze. Feedback on compatibility, privacy and packaging is especially useful.
 
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Releases](https://github.com/RChefo/LogVeil/releases) · [Changelog](CHANGELOG.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+
+[![MIT OR Apache-2.0](docs/readme/license.svg)](LICENSE)
 
 Maintained by [RChefo](https://github.com/RChefo). Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). Third-party terms still apply.
