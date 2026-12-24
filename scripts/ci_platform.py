@@ -26,10 +26,14 @@ def normalize(value):
 
 def main():
     label = os.environ["EXPECTED_RUNNER"]
-    osname = {"ubuntu": "Linux", "macos": "Darwin", "windows": "Windows"}[
-        label.split("-")[0]
-    ]
-    arm = label.endswith("-arm") or label in ("macos-15", "macos-26")
+    systems = {
+        "ubuntu": "Linux",
+        "macos": "Darwin",
+        "xcode": "Darwin",
+        "windows": "Windows",
+    }
+    osname = systems[label.split("-")[0]]
+    arm = label.endswith("-arm") or label in ("macos-15", "macos-26", "xcode-27")
     expected = "ARM64" if arm else "X64"
     host = re.search(r"host: (\S+)", output("rustc", "-vV"))[1]
     runtimes = {
