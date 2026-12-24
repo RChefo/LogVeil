@@ -176,8 +176,8 @@ const topics: Record<string, Topic> = {
       ],
       [
         'Docker',
-        'Load the local Linux amd64 archive. Supply NDJSON on stdin. Use --config /presets/rest-api.json to apply a bundled preset.',
-        'docker load -i logveil-docker.tar\ndocker run --rm -i --network none --read-only --cap-drop ALL logveil:local redact --profile strict',
+        'Verify the Linux amd64 release archive before loading it. On ARM64 use logveil-arm64.tar. Supply NDJSON on stdin. Use --config /presets/rest-api.json to apply a bundled preset.',
+        'docker load -i logveil-amd64.tar\ndocker run --rm -i --network none --read-only --cap-drop ALL logveil:local redact --profile strict',
       ],
       [
         'GitHub Actions',
@@ -186,8 +186,8 @@ const topics: Record<string, Topic> = {
       ],
       [
         'VS Code',
-        'Install the local VSIX. Select JSON or NDJSON and choose LogVeil in the Command Palette. Review the redacted preview before copying. Compare intentionally displays the original. Export requires a new local file.',
-        'code --install-extension target/logveil.vsix',
+        'Verify the RC4 release VSIX before installation. Select JSON or NDJSON and choose LogVeil in the Command Palette. Review the redacted preview before copying. Compare intentionally displays the original. Export requires a new local file.',
+        'code --install-extension ./logveil-0.1.0-rc.4.vsix',
       ],
     ],
   },

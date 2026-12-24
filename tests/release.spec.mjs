@@ -52,6 +52,11 @@ test('documentation links, jump targets, snippets and all SDK previews', async (
       }
       await page.setViewportSize({ width: 1440, height: 930 })
     }
+    if (hash === '#/docs/integrations') {
+      const commands = page.locator('article')
+      await expect(commands).toContainText('docker load -i logveil-amd64.tar')
+      await expect(commands).toContainText('code --install-extension ./logveil-0.1.0-rc.4.vsix')
+    }
     if (hash === '#/playground') await page.getByText('3 changed').waitFor()
     if (hash === '#/benchmarks') {
       await expect(page.locator('.plots strong')).toHaveText(['1,426,716', '1,431,754'])

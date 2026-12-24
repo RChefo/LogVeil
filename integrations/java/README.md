@@ -2,7 +2,7 @@
 
 Use a JDK 17+ and Maven. Set `LOGVEIL_BIN` to the absolute path of the matching local release CLI. From the repository root run `cargo build --release --locked -p logveil-cli` first. Use `$env:LOGVEIL_BIN=(Resolve-Path target/release/logveil.exe).Path` in PowerShell or `export LOGVEIL_BIN="$PWD/target/release/logveil"` on Linux.
 
-Run the following from the directory containing the parent POM. The client only requires the JDK at runtime. The Spring module targets Boot 4.1.4. Maven resolves build, test and Spring dependencies. No LogVeil artifacts are published.
+Run the following from the directory containing the parent POM. The client only requires the JDK at runtime. The Spring module targets Boot 4.1.4. Maven resolves build, test and Spring dependencies. Use the bundled JARs or build from source. No Maven Central entry is required.
 
 ```sh
 mvn -B -ntp verify

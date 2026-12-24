@@ -1,14 +1,14 @@
 # Local container
 
-The scratch image contains the static Rust CLI, ten presets and notices. It runs as 65532:65532. No shell, network client or package manager is included. No image is registered. Load the local archive matching the host. The default command reads strict NDJSON from stdin.
+The scratch image contains the static Rust CLI, ten presets and notices. It runs as 65532:65532. No shell, network client or package manager is included. Verify the [release archive](../../INSTALL.md) matching the host before loading it. The default command reads strict NDJSON from stdin.
 
 ```sh
-docker load -i logveil-docker.tar
+docker load -i logveil-amd64.tar
 docker run --pull=never --rm -i --network none --read-only --cap-drop ALL logveil:local < examples/events.ndjson
 docker run --pull=never --rm -i --network none --read-only --cap-drop ALL logveil:local redact --config /presets/rest-api.json < examples/events.ndjson
 ```
 
-These redirections use a POSIX shell. Linux ARM64 uses `logveil-docker-arm64.tar` and `logveil:arm64`. Pass `redact --format json --profile strict` for a multiline document. To use a custom policy, bind-mount a file readable by the container user at a new read-only path and pass it with `--config`. No preset recognizes every environment name. Review custom fields before use. Capture exit status, keep stderr separate and discard output after failure. File or stream errors return 4, rejected records 3 and bad configuration or arguments 2.
+These redirections use a POSIX shell. Linux ARM64 uses `logveil-arm64.tar` and the same `logveil:local` tag. Load one architecture at a time. Pass `redact --format json --profile strict` for a multiline document. To use a custom policy, bind-mount a file readable by the container user at a new read-only path and pass it with `--config`. No preset recognizes every environment name. Review custom fields before use. Capture exit status, keep stderr separate and discard output after failure. File or stream errors return 4, rejected records 3 and bad configuration or arguments 2.
 
 ## Build from source on Linux x64
 

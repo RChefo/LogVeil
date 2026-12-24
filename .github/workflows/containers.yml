@@ -78,11 +78,15 @@ jobs:
             docker load -i "payload/logveil-$arch.tar"
             test "$(docker inspect -f '{{.Architecture}}' logveil:local)" = "$arch"
             docker tag logveil:local "$image-$arch"
-            if old=$(docker buildx imagetools inspect --raw "$image-$arch" 2>/dev/null); then
-              test "$(jq -r .config.digest <<< "$old")" = "$(docker inspect -f '{{.Id}}' logveil:local)"
-            else
+            if ! docker buildx imagetools inspect "$image-$arch" >/dev/null 2>&1; then
               docker push "$image-$arch"
             fi
+            # Compare the registry's config digest to the tested archive. The
+            # config commits to the uncompressed layers and runtime metadata.
+            config=$(tar -xOf "payload/logveil-$arch.tar" manifest.json | jq -er '.[0].Config')
+            expected=$(tar -xOf "payload/logveil-$arch.tar" "$config" | sha256sum | cut -d' ' -f1)
+            docker buildx imagetools inspect --raw "$image-$arch" |
+              jq -e --arg expected "sha256:$expected" '.config.digest == $expected'
           done
           if ! docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
             docker buildx imagetools create -t "$image" "$image-amd64" "$image-arm64"
