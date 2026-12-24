@@ -87,7 +87,8 @@ for arch, cpu in [("x86_64", "x64"), ("aarch64", "arm64")]:
         assert (folder / "clean").read_bytes() == expected
         print(cpu, "Node, WASM and action passed", flush=True)
         dest = folder / "site"
-        (wheel,) = dist.glob("*linux_" + arch + ".whl")
+        (wheel,) = dist.glob("*linux*_" + arch + ".whl")
+        wheel_platform = wheel.stem.rsplit("-", 1)[-1].split(".")[0]
         run(
             [
                 "python3",
@@ -98,7 +99,7 @@ for arch, cpu in [("x86_64", "x64"), ("aarch64", "arm64")]:
                 "--no-compile",
                 "--only-binary=:all:",
                 "--platform",
-                "linux_" + arch,
+                wheel_platform,
                 "--target",
                 dest,
                 "--find-links",

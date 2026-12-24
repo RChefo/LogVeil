@@ -1,0 +1,98 @@
+name: Publish verified preview images
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Successful consolidated main Checks run ID for this exact tag commit
+        type: string
+        required: true
+      attempt:
+        description: Distribution attempt
+        type: string
+        default: '1'
+        required: true
+      digest:
+        description: Reviewed SHA-256 of SHA256SUMS.txt
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: logveil-containers
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'RChefo/LogVeil' && github.ref == 'refs/tags/v0.1.0-rc.4' && github.actor == 'RChefo' && github.triggering_actor == 'RChefo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: logveil-containers
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checked-preview
+        with:
+          checks: ${{ inputs.checks }}
+          attempt: ${{ inputs.attempt }}
+          digest: ${{ inputs.digest }}
+          token: ${{ github.token }}
+      - name: Require protected release tag and matching source version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/rulesets/30425695" |
+            jq -e '.enforcement == "active" and .target == "tag" and
+              .conditions.ref_name.include == [env.GITHUB_REF] and .conditions.ref_name.exclude == [] and
+              ([.rules[].type] | contains(["deletion","update"]))'
+      - name: Check published prerelease, signed digests and hosted provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/release.json"
+          jq -e '.prerelease and (.draft | not)' "$RUNNER_TEMP/release.json"
+          for file in payload/SHA256SUMS.txt payload/logveil-{amd64,arm64}.tar; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg name "${file##*/}" --arg digest "sha256:$digest" \
+              '.assets[] | select(.name == $name) | .digest == $digest' "$RUNNER_TEMP/release.json"
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/provenance.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          done
+      - name: Publish the exact tested Linux files without a stable alias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/auth"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/rchefo/logveil:${GITHUB_REF_NAME#v}"
+          for arch in amd64 arm64; do
+            docker load -i "payload/logveil-$arch.tar"
+            test "$(docker inspect -f '{{.Architecture}}' logveil:local)" = "$arch"
+            docker tag logveil:local "$image-$arch"
+            if old=$(docker buildx imagetools inspect --raw "$image-$arch" 2>/dev/null); then
+              test "$(jq -r .config.digest <<< "$old")" = "$(docker inspect -f '{{.Id}}' logveil:local)"
+            else
+              docker push "$image-$arch"
+            fi
+          done
+          if ! docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
+            docker buildx imagetools create -t "$image" "$image-amd64" "$image-arm64"
+          fi
+          docker buildx imagetools inspect "$image" --raw > "$RUNNER_TEMP/index.json"
+          for arch in amd64 arm64; do
+            digest=$(docker buildx imagetools inspect --raw "$image-$arch" | sha256sum | cut -d' ' -f1)
+            jq -e --arg arch "$arch" --arg digest "sha256:$digest" \
+              '(.manifests | length) == 2 and any(.manifests[];
+                .platform.os == "linux" and .platform.architecture == $arch and .digest == $digest)' \
+              "$RUNNER_TEMP/index.json"
+          done
+          docker buildx imagetools inspect "$image"

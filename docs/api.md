@@ -1,6 +1,6 @@
 # LogVeil API reference
 
-For installation use the [private candidate guide](phase4/INSTALL.md). For asynchronous processing see [Tokio, cancellation and atomic updates](runtime.md). Browse [policy presets](../presets/README.md) and [integrations](integrations.md) for wrapper-specific limits.
+For installation use the [preview installation guide](../INSTALL.md). For asynchronous processing see [Tokio, cancellation and atomic updates](runtime.md). Browse [policy presets](../presets/README.md) and [integrations](integrations.md) for wrapper-specific limits.
 
 ## Rust
 

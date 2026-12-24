@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.1.0-rc.4 · Source preview
+## 0.1.0-rc.4 · Public preview
 
-- Stage the tested native packages, wheels, browser artifacts and Linux images in the consolidated workflow. Verify the hosted Apple Silicon architecture on the Xcode 27 image.
+- Offer LogVeil under MIT OR Apache-2.0 and preserve third-party notices.
+- Verify the release manifest with Sigstore and GitHub artifact attestations. Include SDK packages, installation guidance and CycloneDX inventories.
+- Serve the local WebAssembly playground and documentation from GitHub Pages.
+
+- Stage the tested native packages, wheels, browser artifacts and Linux images in the consolidated workflow. Verify the hosted Apple Silicon architecture on a standard hosted image.
 - Generate matching WebAssembly bindings from a dedicated lockfile. Include the generator in dependency checks.
 - Compare retained binaries with clean builds and permutation controls. Keep the worker bounds unchanged.
 - Bound worker threads inside the async processor, including policy reads. Keep admission cancellable and share capacity across clones.

@@ -12,7 +12,7 @@ from check_paths import check
 CRATES = ("logveil-core", "logveil-config", "logveil-runtime", "logveil-cli")
 
 
-def verify(dry_run):
+def verify(dry_run, output=None):
     with tempfile.TemporaryDirectory(prefix="logveil-cargo-") as stage:
         root = Path(stage)
         for name in ("Cargo.toml", "Cargo.lock", "LICENSE"):
@@ -50,6 +50,9 @@ def verify(dry_run):
             data = path.read_bytes()
             check(path.name, data)
             print(path.name, hashlib.sha256(data).hexdigest())
+            if output:
+                output.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(path, output / path.name)
         if dry_run:
             # Cargo publish uses a temporary staging area. Verify the package
             # files from the offline build above as well as the registry dry run.
@@ -64,4 +67,6 @@ if __name__ == "__main__":
         action="store_true",
         help="Check the live index with cargo publish --dry-run",
     )
-    verify(parser.parse_args().dry_run)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    verify(args.dry_run, args.output)

@@ -1,6 +1,6 @@
 # Native Python SDK
 
-Local evaluation only. Do not install a similarly named package from a public registry. Use a trusted copy of this repository. The distribution metadata is `logveil-sdk 0.1.0rc4` for private wheel testing. There is no official registry distribution.
+Use the [verified preview wheels](../INSTALL.md) for `logveil-sdk 0.1.0rc4` or build from this repository. Do not install a similarly named project.
 
 ## Build and install
 

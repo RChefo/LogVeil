@@ -76,7 +76,10 @@ def pack_node(archives, out):
             "exports.createRedactor = sdk.createRedactor",
         ]
         (dist / "index.js").write_bytes(("\n".join(loader) + "\n").encode())
-        (stage / "package.json").write_bytes(metadata)
+        package = json.loads(metadata)
+        require(package.pop("private") is True, "private development package")
+        require(package["publishConfig"] == {"access": "public", "tag": "next"}, "preview tag")
+        (stage / "package.json").write_text(json.dumps(package, indent=2) + "\n")
         (stage / "THIRD-PARTY.txt").write_bytes(b"\n\n".join(notices))
         shutil.copyfile("LICENSE", stage / "LICENSE")
         subprocess.run(
@@ -138,10 +141,18 @@ def collect(raw, out, run):
         for file in (archive, wheel):
             require(not (out / file.name).exists(), "duplicate package")
             shutil.copy(file, out)
+        if tag == "linux-x64":
+            for suffix, names in [
+                ("jar", ("client", "spring-boot")),
+                ("crate", ("core", "config", "runtime", "cli")),
+            ]:
+                for name in names:
+                    (item,) = source.rglob(f"logveil-{name}-{version}.{suffix}")
+                    shutil.copyfile(item, out / item.name)
         archives[tag] = archive
     pack_node(archives, out)
     for group, count in [
-        ("browser", 4),
+        ("browser", 5),
         ("container-amd64", 1),
         ("container-arm64", 1),
     ]:
@@ -173,9 +184,28 @@ def collect(raw, out, run):
             "presets",
             "benchmarks",
             "LICENSE",
+            "LICENSE-MIT",
+            "LICENSE-APACHE",
         ],
         check=True,
     )
+    for name in ("LICENSE", "LICENSE-MIT", "LICENSE-APACHE", "INSTALL.md", "RELEASE_NOTES.md"):
+        shutil.copyfile(name, out / name)
+    for name in ("sbom.cdx.json", "optional-notices.txt", "dependencies.csv"):
+        shutil.copyfile(Path("docs/launch", name), out / name)
+    with zipfile.ZipFile(out / "logveil-source.zip") as source:
+        for group in ("java", "go", "opentelemetry"):
+            prefix = "integrations/" + group + "/"
+            with zipfile.ZipFile(out / f"logveil-{group}.zip", "x", zipfile.ZIP_DEFLATED) as sdk:
+                for name in source.namelist():
+                    if name.startswith(prefix) and not name.endswith("/") and name != prefix + "LICENSE":
+                        sdk.writestr(name[len(prefix):], source.read(name))
+                sdk.write("LICENSE")
+                if group != "go":
+                    sdk.write(out / "optional-notices.txt", "optional-notices.txt")
+                if group == "java":
+                    for jar in sorted(out.glob("*.jar")):
+                        sdk.write(jar, "lib/" + jar.name)
     evidence = {"source": revision, "run_id": run, "version": version, "signed": False}
     (out / "revision.json").write_bytes(
         (json.dumps(evidence, indent=2) + "\n").encode()

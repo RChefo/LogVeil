@@ -1,6 +1,6 @@
 # LogVeil for VS Code
 
-Preview, compare and export redacted JSON or NDJSON with a bundled local Rust WebAssembly engine. This extension is a private evaluation package. No network service or telemetry is used.
+Preview, compare and export redacted JSON or NDJSON with a bundled local Rust WebAssembly engine. This extension is an evaluation preview. No network service or telemetry is used.
 
 Install the local VSIX with **Extensions → Install from VSIX**. Select one structured event or leave the selection empty for the active document. Choose **LogVeil** in the Command Palette or use the editor context menu. Preview opens a read-only virtual document. Compare shows the selected original alongside the result. Copy and Export run the current policy on the active selection. Export creates a new local file exclusively. A status message reports counts and elapsed time. Use Clear Virtual Previews to invalidate the in-memory views.
 

@@ -2,7 +2,7 @@
 
 ## Report privately
 
-This source preview is a release candidate. No stable release is supported yet. Contact the maintainer RChefo via an established private channel. If GitHub private vulnerability reporting is enabled on this repository, use its Security tab to report privately. If neither route is available, request a private contact without including issue details. Never post sensitive material in a public issue.
+This public preview is a release candidate. No stable release is supported yet. Contact the maintainer RChefo via an established private channel. If GitHub private vulnerability reporting is enabled on this repository, use its Security tab to report privately. If neither route is available, request a private contact without including issue details. Never post sensitive material in a public issue.
 
 Include the revision, operating system, runtime, affected adapter, expected behavior and a minimal synthetic reproduction. Remove all real identifiers, logs, headers and tokens. There is no public response-time commitment.
 
@@ -20,6 +20,6 @@ Load only trusted native binaries and locally built wheels. Unrelated registry p
 
 Caller-supplied objects, iterators and serializers can execute application code. Use capped raw UTF-8 inputs for untrusted sources. Statistics count properties and bytes, which may reveal sizes and event volume. Never forward application exceptions or tracebacks containing locals.
 
-## Before a public release
+## Before a stable release
 
 Confirm the official namespaces and reporting route. Review native dependencies, bundled licenses, the build environment and artifact integrity. Run workflows on each supported system and arrange independent review. Local tests do not certify compliance.

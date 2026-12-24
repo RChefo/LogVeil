@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import tarfile
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -29,22 +30,25 @@ def stage():
     pack("apps/web/dist", out / "logveil-web.zip")
     pack("integrations/action", out / "logveil-action.zip")
     shutil.copyfile("target/logveil.vsix", out / f"logveil-{version}.vsix")
-    subprocess.run(
-        [
-            shutil.which("npm"),
-            "pack",
-            "--offline",
-            "--ignore-scripts",
-            "--pack-destination",
-            out,
-        ],
-        check=True,
-        cwd="packages/wasm",
-    )
+    marketplace = Path("target/logveil-marketplace-0.1.4.vsix")
+    shutil.copyfile(marketplace, out / marketplace.name)
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        meta = json.loads(Path("packages/wasm/package.json").read_bytes())
+        if meta.pop("private") is not True or meta["publishConfig"]["tag"] != "next":
+            raise ValueError("Unexpected registry configuration")
+        (stage / "package.json").write_text(json.dumps(meta, indent=2) + "\n")
+        for name in ("THIRD-PARTY.txt", "LICENSE"):
+            shutil.copyfile(Path("packages/wasm", name), stage / name)
+        shutil.copytree("packages/wasm/engine", stage / "engine")
+        subprocess.run(
+            [shutil.which("npm"), "pack", "--offline", "--ignore-scripts", "--pack-destination", out],
+            check=True, cwd=stage,
+        )
     expected = Path("packages/wasm/engine/logveil_bg.wasm").read_bytes()
     checksums = []
     files = sorted(out.iterdir())
-    if len(files) != 4:
+    if len(files) != 5:
         raise ValueError("Unexpected number of browser artifacts")
     for path in files:
         data = path.read_bytes()
@@ -63,7 +67,10 @@ def stage():
                 module = archive.read(name)
                 if path.suffix == ".vsix":
                     meta = json.loads(archive.read("extension/package.json"))
-                    if meta["version"] != version or meta["publisher"] != "rchefo":
+                    market = path.name == marketplace.name
+                    if market and b'Code.PreRelease" Value="true"' not in archive.read("extension.vsixmanifest"):
+                        raise ValueError("Marketplace prerelease flag required")
+                    if meta["version"] != ("0.1.4" if market else version) or meta["publisher"] != "rchefo":
                         raise ValueError("Incorrect extension metadata")
                 if not any(n.endswith("THIRD-PARTY.txt") for n in names):
                     raise ValueError("Missing dependency notices")
@@ -71,7 +78,7 @@ def stage():
             raise ValueError("Inconsistent browser module")
         checksums.append(f"{hashlib.sha256(data).hexdigest()}  {path.name}\n")
     (out / "SHA256SUMS").write_text("".join(checksums), newline="\n")
-    print("Four matching WebAssembly payloads", hashlib.sha256(expected).hexdigest())
+    print("Five matching WebAssembly payloads", hashlib.sha256(expected).hexdigest())
 
 
 if __name__ == "__main__":

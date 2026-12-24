@@ -10,7 +10,7 @@ on:
       apple_silicon:
         description: Standard hosted ARM64 image for full and native runs
         type: choice
-        default: xcode-27
+        default: macos-latest
         options: [xcode-27, macos-latest, macos-26, macos-15]
 concurrency:
   group: checks-${{ github.ref }}-${{ inputs.target }}
@@ -97,7 +97,13 @@ jobs:
       - run: python -m pip install mypy pyyaml "opentelemetry-sdk>=1.46,<2"
       - run: node scripts/notices.mjs --python
       - run: python -m pip wheel ./packages/python --no-deps --wheel-dir target/raw-wheels
-      - run: python scripts/prepare_wheel.py target/raw-wheels target/wheels
+      - if: runner.os == 'Linux'
+        run: |
+          python -m pip install auditwheel patchelf
+          python -m auditwheel repair target/raw-wheels/*.whl -w target/portable
+          python scripts/prepare_wheel.py target/portable target/wheels
+      - if: runner.os != 'Linux'
+        run: python scripts/prepare_wheel.py target/raw-wheels target/wheels
       - run: python scripts/test_release.py
       - run: python -c "from pathlib import Path; import subprocess,sys; wheel, = Path('target/wheels').glob('logveil_sdk-*.whl'); subprocess.run([sys.executable,'-m','pip','install','--no-index',wheel],check=True)"
       - run: python -m unittest discover -s packages/python
@@ -110,6 +116,12 @@ jobs:
       - run: python scripts/candidate.py
         env:
           LOGVEIL_REQUIRE_CLEAN: "1"
+      - if: matrix.os == 'ubuntu-24.04'
+        name: Preserve the tested Java client and verify Rust source packages
+        run: |
+          mkdir -p target/public
+          cp integrations/java/{client,spring}/target/logveil-*.jar target/public/
+          python scripts/verify_crates.py --output target/public
       - name: Retain the tested native package and installed wheel
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -118,6 +130,7 @@ jobs:
             target/candidates/**/*.tar.gz*
             target/wheels/*.whl
             target/validation/*
+            target/public/*
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -166,6 +179,7 @@ jobs:
       - run: npm run build:web
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:web
+      - run: npm run marketplace --prefix extensions/vscode
       - run: python3 scripts/package_browser.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

@@ -4,13 +4,17 @@
 
 **Redact sensitive fields before JSON reaches your logs.** Keep useful context like status codes, timings and event IDs. One Rust policy runs in native applications, command-line pipelines, the browser and VS Code.
 
-[Try the local demo](#build-the-workspace) · [API](docs/api.md) · [Integration guides](docs/integrations.md) · [Performance](BENCHMARKS.md) · [Privacy limits](SECURITY.md)
+[Try LogVeil](https://rchefo.github.io/LogVeil/) · [Playground](https://rchefo.github.io/LogVeil/#/playground) · [Install and verify](INSTALL.md) · [API](docs/api.md) · [Integration guides](docs/integrations.md) · [Performance](BENCHMARKS.md) · [Privacy limits](SECURITY.md)
 
-> **Release candidate 0.1.0-rc.4** · Source preview only. No official release or registry packages are available. Build from this checkout. Existing unscoped npm and PyPI packages called logveil are unrelated. Licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
+[![Checks](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml) [![Website](https://github.com/RChefo/LogVeil/actions/workflows/pages.yml/badge.svg?branch=main)](https://rchefo.github.io/LogVeil/) [![Preview version](https://img.shields.io/badge/preview-v0.1.0--rc.4-3a5c4b)](https://github.com/RChefo/LogVeil/releases)
+
+> **Public preview · 0.1.0-rc.4** · For evaluation and developer feedback. Use the [GitHub prerelease files](https://github.com/RChefo/LogVeil/releases) or build from source. The unscoped npm and PyPI packages called logveil are unrelated. Licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
 
 ## Quick start
 
-With stable Rust and the native toolchain installed, run from the repository root.
+For a prebuilt CLI, [verify and extract the archive](INSTALL.md) for your system. Run `./logveil redact events.ndjson -c logveil.toml` in the extracted folder. On Windows use `.\logveil.exe`.
+
+To build from source with stable Rust and the native toolchain, run from the repository root.
 
 ```sh
 cd crates/logveil-cli
@@ -91,7 +95,7 @@ fn main() -> Result<(), logveil_core::Error> {
 
 ### JavaScript and TypeScript
 
-From this checkout run `npm ci` and `npm run build:sdk` first. The local npm workspace resolves the import. For a separate app on the same machine install the built local folder using its absolute path.
+For the verified archive run `npm install --offline --ignore-scripts ./rchefo-logveil-0.1.0-rc.4.tgz`. From this checkout run `npm ci` and `npm run build:sdk` first. The local npm workspace resolves the import. For a separate app on the same machine install the built local folder using its absolute path.
 
 ```ts
 import { createRedactor } from "@rchefo/logveil"
@@ -105,7 +109,7 @@ Use `redact.json(text)` for raw JSON. Catch failures and drop the failed event. 
 
 ### Python
 
-Use only the [local wheel installation](docs/python.md). Python defaults to strict for compatibility. The native binding has no CLI dependency.
+[Install the matching wheel](INSTALL.md) or [build from source](docs/python.md). Python defaults to strict for compatibility. The native binding has no CLI dependency.
 
 ```python
 from logveil_sdk import Redactor
@@ -163,11 +167,9 @@ On Windows x64 the [Rust 1.100.1 build](benchmarks/phase6/rust1100/rates.csv) me
 
 ## Platform validation
 
-[![Checks](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml)
+The Checks badge shows the latest manual Checks run on main. For a complete result, open the run and confirm that all six native jobs, both container jobs, the browser suite and distribution verification passed at the same revision.
 
-The badge shows the latest manual Checks run on main. For a complete result, open the run and confirm that all six native jobs, both container jobs, the browser suite and distribution verification passed at the same revision.
-
-[All six earlier RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These are temporary verification builds. No package is published.
+[All six earlier RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These earlier runs document platform coverage. The [release notes](https://github.com/RChefo/LogVeil/releases) identify the exact release run.
 
 | Native runner | x64 | ARM64 |
 | --- | --- | --- |
@@ -175,7 +177,7 @@ The badge shows the latest manual Checks run on main. For a complete result, ope
 | Linux | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368906979) | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907385) |
 | macOS | [Intel](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907411) | [Apple Silicon](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907343) |
 
-The table links to the original RC4 archive tests. The consolidated workflow now targets the standard Xcode 27 image for Apple Silicon and checks the native architecture. [Earlier verification and capacity limits](docs/phase5/REVIEW.md) · [Dependency review](docs/phase6/DEPENDENCIES.md) · [Unsigned package checks and distribution gates](docs/phase6/DISTRIBUTION.md).
+The table links to the original RC4 archive tests. The consolidated workflow now targets the standard macos-latest image for Apple Silicon and checks the native architecture. [Earlier verification and capacity limits](docs/phase5/REVIEW.md) · [Dependency review](docs/phase6/DEPENDENCIES.md) · [Signing and distribution gates](docs/release.md).
 
 ## Limits
 

@@ -176,6 +176,7 @@
   },
   "scripts": {
     "test": "node --test tests/engine.test.mjs",
+    "marketplace": "vsce package 0.1.4 --no-update-package-json --pre-release --no-dependencies --allow-missing-repository --out ../../target/logveil-marketplace-0.1.4.vsix",
     "package": "vsce package --no-dependencies --allow-missing-repository --out ../../target/logveil.vsix"
   },
   "devDependencies": {

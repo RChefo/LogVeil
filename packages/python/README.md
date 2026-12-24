@@ -1,6 +1,6 @@
 # LogVeil for Python
 
-Local, Rust-backed field redaction for structured events. This release candidate is unpublished. Install a verified local wheel in an isolated Python 3.10+ environment. See the [source build and API guide](https://github.com/RChefo/LogVeil/blob/main/docs/python.md).
+Local, Rust-backed field redaction for structured events. This release candidate is for evaluation. Install a verified local wheel in an isolated Python 3.10+ environment. See the [source build and API guide](https://github.com/RChefo/LogVeil/blob/main/docs/python.md).
 
 ```python
 from logveil_sdk import Redactor

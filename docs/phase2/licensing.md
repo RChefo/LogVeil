@@ -1,4 +1,6 @@
-# Owner decision required · licensing
+# Licensing options
+
+> Historical comparison. The owner selected [MIT OR Apache-2.0](../../LICENSE) for the public preview.
 
 This is an unpublished evaluation tree. The inherited LICENSE, Cargo and npm metadata reflect the **provisional MIT choice from rc.1**. They do not document owner approval. Do not distribute, create a release, accept external contributions under a chosen license or publish packages until RChefo decides. This note leaves the inherited text intact.
 

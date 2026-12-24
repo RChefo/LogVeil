@@ -4,7 +4,7 @@ Build the SDK first with `npm ci` and `npm run build:sdk`. From the root, run `n
 
 ## Distribution guides
 
-All components are local and unpublished. Use the [installation guide](phase4/INSTALL.md) for matching native binaries and wheels. Every adapter must receive a trusted policy and a small structured event. An adapter cannot protect a second unfiltered logger.
+Processing runs locally. Use the [installation guide](../INSTALL.md) for matching native binaries and wheels. Every adapter must receive a trusted policy and a small structured event. An adapter cannot protect a second unfiltered logger.
 
 | Integration | Configuration and test |
 | --- | --- |
@@ -13,7 +13,7 @@ All components are local and unpublished. Use the [installation guide](phase4/IN
 | [Python OpenTelemetry](../integrations/opentelemetry/README.md) | Structured body and attribute projection |
 | [Docker](../integrations/docker/README.md) | Scratch images with built-in presets |
 | [GitHub Actions](../integrations/action/README.md) | Local JSON and NDJSON transformation |
-| [VS Code](../extensions/vscode/README.md) | Private VSIX, virtual previews and exclusive output files |
+| [VS Code](../extensions/vscode/README.md) | Preview VSIX, virtual previews and exclusive output files |
 | [Rust Tokio](runtime.md) | Compiled policies, reload and ordered backpressure |
 
 ## Express

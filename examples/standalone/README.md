@@ -1,6 +1,6 @@
 # Ten independent consumers
 
-The project is unpublished. Build the Rust, Node and [Python](../../docs/python.md) artifacts locally. No example resolves a LogVeil package from a registry. External framework and build dependencies still need the corresponding registry or a populated cache.
+These examples use local packages. Build the Rust, Node and [Python](../../docs/python.md) artifacts locally. No example resolves a LogVeil package from a registry. External framework and build dependencies still need the corresponding registry or a populated cache.
 
 From the repository root with a project Python environment active, run the following in a fresh checkout.
 

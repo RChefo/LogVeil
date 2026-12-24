@@ -1,0 +1,84 @@
+name: Preview provenance
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Successful consolidated main Checks run ID for this exact tag commit
+        type: string
+        required: true
+      attempt:
+        description: Distribution attempt
+        type: string
+        default: '1'
+        required: true
+      digest:
+        description: Reviewed SHA-256 of SHA256SUMS.txt
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: logveil-provenance
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.repository == 'RChefo/LogVeil' && github.ref == 'refs/tags/v0.1.0-rc.4' && github.actor == 'RChefo' && github.triggering_actor == 'RChefo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: logveil-provenance
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checked-preview
+        with:
+          checks: ${{ inputs.checks }}
+          attempt: ${{ inputs.attempt }}
+          digest: ${{ inputs.digest }}
+          token: ${{ github.token }}
+      - name: Require protected release tag and matching source version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/rulesets/30425695" |
+            jq -e '.enforcement == "active" and .target == "tag" and
+              .conditions.ref_name.include == [env.GITHUB_REF] and .conditions.ref_name.exclude == [] and
+              ([.rules[].type] | contains(["deletion","update"]))'
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+        with:
+          cosign-release: v3.1.7
+      - name: Sign the approved manifest with a short-lived Sigstore certificate
+        run: |
+          mkdir signatures
+          cosign sign-blob --yes --bundle signatures/SHA256SUMS.sigstore.json payload/SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        id: attest
+        with:
+          subject-path: payload/*
+          create-storage-record: false
+      - name: Verify both bundles against the exact tag and workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" signatures/provenance.sigstore.json
+          cosign verify-blob --bundle signatures/SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/provenance.yml@$GITHUB_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com payload/SHA256SUMS.txt
+          gh attestation verify payload/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/provenance.yml" \
+            --bundle signatures/provenance.sigstore.json --source-digest "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: preview-signatures-${{ github.run_attempt }}
+          path: signatures/*.json
+          retention-days: 1
+          if-no-files-found: error

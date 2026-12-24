@@ -129,7 +129,10 @@ bom = {
     "specVersion": "1.6",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "LogVeil", "version": version},
+        "component": {
+            "type": "application", "name": "LogVeil", "version": version,
+            "licenses": [{"expression": "MIT OR Apache-2.0"}],
+        },
         "properties": [
             {
                 "name": "logveil:boundary",
