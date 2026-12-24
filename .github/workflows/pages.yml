@@ -38,8 +38,12 @@ jobs:
           package-manager-cache: false
       - if: inputs.checks == ''
         run: |
+          EXPECTED_RUNNER=ubuntu-24.04 python3 scripts/ci_platform.py
+      - if: inputs.checks == ''
+        run: |
           rustup target add wasm32-unknown-unknown
           npm ci
+          npm run build:sdk
           npm run build:wasm
           npm run test:wasm
           npm run build:web
