@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 246" role="img" aria-labelledby="heading process">
+  <title id="heading">The event path through LogVeil</title>
+  <desc id="process">Structured input goes through a local Rust policy. The application sends only successful output to its sink and drops rejected events.</desc>
+  <rect width="880" height="246" rx="12" fill="#eff4e9"/>
+  <g stroke="#31734c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M201 69h151l-7-7m7 7-7 7m175-7h150l-7-7m7 7-7 7"/>
+    <path d="M123 48h-4q-7 0-7 7v7q0 7-7 7 7 0 7 7v7q0 7 7 7h4m24-42h4q7 0 7 7v7q0 7 7 7-7 0-7 7v7q0 7-7 7h-4" stroke-width="3"/>
+    <path d="M124 63h22m-22 12h14" stroke-width="4"/>
+    <path d="M726 48h35l9 9v31h-44zM761 48v10h9m-33 10h19m-19 9h10" stroke-width="3"/>
+    <path d="M754 77l4 4 8-10" stroke-width="3"/>
+    <path stroke="#7a9183" d="M440 161v23" stroke-dasharray="3 5"/>
+  </g>
+  <rect x="393" y="28" width="94" height="79" rx="16" fill="#143828"/>
+  <path transform="translate(414,38) scale(1.34)" d="M0 6h9l13 32h-9zM12 6h7l3.2 8-3.5 8.6zM30 6h9L26 38h-9z" fill="#c3f684"/>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#14291e">
+    <g font-size="23" font-weight="bold">
+      <text x="135" y="141">JSON / NDJSON</text>
+      <text x="440" y="141">Compiled policy</text>
+      <text x="748" y="141">Log sink</text>
+    </g>
+    <g fill="#345b47" font-size="18">
+      <text x="275" y="54">validate</text><text x="595" y="54">on success</text>
+      <text x="135" y="171">Application or stream</text>
+      <text x="748" y="171">Processed output</text>
+      <text x="440" y="212">On failure, drop the event</text>
+    </g>
+  </g>
+</svg>

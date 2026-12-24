@@ -1,4 +1,15 @@
-# Local container
+# LogVeil container
+
+## Public container
+
+[GHCR](https://github.com/RChefo/LogVeil/pkgs/container/logveil) serves the Linux amd64 and ARM64 images. Both use strict mode by default. Run the example from the source tree with a POSIX shell. For immutable pulls replace the version tag with `@sha256:9de528312e09602ad3fc20d0e6423130e8a963c8c60d2a59e7082f609b3c8ecd` after the image name.
+
+```sh
+docker pull ghcr.io/rchefo/logveil:0.1.0-rc.4
+docker run --rm -i --network none --read-only --cap-drop ALL ghcr.io/rchefo/logveil:0.1.0-rc.4 < examples/events.ndjson
+```
+
+## Verified offline archives
 
 The scratch image contains the static Rust CLI, ten presets and notices. It runs as 65532:65532. No shell, network client or package manager is included. Verify the [release archive](../../INSTALL.md) matching the host before loading it. The default command reads strict NDJSON from stdin.
 

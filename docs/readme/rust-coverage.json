@@ -1,0 +1,60 @@
+{
+  "source": "8e3e29aaa046f297e82681d24a986c375011a573",
+  "target": "x86_64-pc-windows-msvc",
+  "rust": "1.94.1",
+  "tool": "cargo-llvm-cov 0.9.4",
+  "command": "cargo llvm-cov --workspace --locked --summary-only --json --output-path coverage.json",
+  "tests_passed": 45,
+  "lines": {
+    "count": 1300,
+    "covered": 1242,
+    "percent": 95.53846153846153
+  },
+  "files": {
+    "crates/logveil-cli/src/main.rs": {
+      "count": 145,
+      "covered": 141,
+      "percent": 97.24137931034483
+    },
+    "crates/logveil-config/src/lib.rs": {
+      "count": 101,
+      "covered": 101,
+      "percent": 100.0
+    },
+    "crates/logveil-core/src/json.rs": {
+      "count": 222,
+      "covered": 209,
+      "percent": 94.14414414414416
+    },
+    "crates/logveil-core/src/lib.rs": {
+      "count": 284,
+      "covered": 273,
+      "percent": 96.12676056338029
+    },
+    "crates/logveil-core/src/pipeline.rs": {
+      "count": 129,
+      "covered": 119,
+      "percent": 92.24806201550388
+    },
+    "crates/logveil-core/src/policy.rs": {
+      "count": 53,
+      "covered": 53,
+      "percent": 100.0
+    },
+    "crates/logveil-runtime/src/lib.rs": {
+      "count": 238,
+      "covered": 221,
+      "percent": 92.85714285714286
+    },
+    "crates/logveil-runtime/src/pool.rs": {
+      "count": 81,
+      "covered": 80,
+      "percent": 98.76543209876544
+    },
+    "crates/logveil-wasm/src/lib.rs": {
+      "count": 47,
+      "covered": 45,
+      "percent": 95.74468085106383
+    }
+  }
+}

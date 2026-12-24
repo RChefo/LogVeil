@@ -1,69 +1,189 @@
-<p align="center"><img src="docs/brand/header.png" alt="LogVeil. Keep the logs. Veil the secrets." width="100%"></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/veil-dark.webp">
+  <img src="docs/readme/veil-light.webp" width="100%" alt="LogVeil. Keep the logs. Veil the secrets.">
+</picture>
 
-# LogVeil
+<p align="center">
+  <a href="https://rchefo.github.io/LogVeil/"><strong>Website</strong></a> &nbsp;·&nbsp;
+  <a href="https://rchefo.github.io/LogVeil/#/playground"><strong>Playground</strong></a> &nbsp;·&nbsp;
+  <a href="#install"><strong>Install</strong></a> &nbsp;·&nbsp;
+  <a href="https://rchefo.github.io/LogVeil/#/docs"><strong>Docs</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/RChefo/LogVeil/releases"><strong>Releases</strong></a>
+</p>
 
-**Redact sensitive fields before JSON reaches your logs.** Keep useful context like status codes, timings and event IDs. One Rust policy runs in native applications, command-line pipelines, the browser and VS Code.
+<p align="center">
+  <a href="https://github.com/RChefo/LogVeil/actions/workflows/checks.yml"><img src="https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main" alt="Latest manual Checks run on main"></a>
+  <a href="https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4"><img src="docs/readme/preview.svg" alt="Public preview v0.1.0-rc.4"></a>
+  <a href="LICENSE"><img src="docs/readme/license.svg" alt="MIT OR Apache-2.0"></a>
+</p>
 
-[Try LogVeil](https://rchefo.github.io/LogVeil/) · [Playground](https://rchefo.github.io/LogVeil/#/playground) · [Install and verify](INSTALL.md) · [API](docs/api.md) · [Integration guides](docs/integrations.md) · [Performance](BENCHMARKS.md) · [Privacy limits](SECURITY.md)
+**LogVeil redacts sensitive fields before JSON reaches your logs.** Keep the event name, status and timing you need to debug a request. Mask an email, replace a token or remove a field entirely. One Rust engine applies your policy locally, with no telemetry.
 
-[![Checks](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml) [![Website](https://github.com/RChefo/LogVeil/actions/workflows/pages.yml/badge.svg?branch=main)](https://rchefo.github.io/LogVeil/) [![Preview version](https://img.shields.io/badge/preview-v0.1.0--rc.4-3a5c4b)](https://github.com/RChefo/LogVeil/releases)
+<a href="https://rchefo.github.io/LogVeil/#/playground">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/profiles.webp">
+    <img src="docs/readme/profiles.gif" width="100%" alt="A login event before and after redaction. Standard masks the email and replaces the token. Strict replaces both. A custom rule removes email. The login event and status 200 stay intact.">
+  </picture>
+</a>
 
-> **Public preview · 0.1.0-rc.4** · For evaluation and developer feedback. Use the [GitHub prerelease files](https://github.com/RChefo/LogVeil/releases) or build from source. The unscoped npm and PyPI packages called logveil are unrelated. Licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
+**[Try a synthetic event →](https://rchefo.github.io/LogVeil/#/playground)** &nbsp; [Product tour](docs/readme/README.md) · [SDK examples](#use-an-sdk) · [Benchmarks](#performance) · [Privacy limits](#privacy-limits)
 
-## Quick start
+## Why LogVeil?
 
-For a prebuilt CLI, [verify and extract the archive](INSTALL.md) for your system. Run `./logveil redact events.ndjson -c logveil.toml` in the extracted folder. On Windows use `.\logveil.exe`.
+- **Keep context.** Match keys across objects and arrays, or target a path like `users.*.email`. Matching handles Unicode, case differences and common separators.
+- **Share one policy.** Compile TOML or JSON once. Apply the same rules in a service, a pipeline, the browser and your editor.
+- **Handle failures explicitly.** Malformed JSON, duplicate keys and invalid policies produce errors. Drop the failed event. Never log the original as a fallback.
 
-To build from source with stable Rust and the native toolchain, run from the repository root.
+## Install
+
+**[0.1.0-rc.4](https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4) is a public preview** for evaluation and feedback. Start with synthetic events. [Verify the signed downloads](INSTALL.md) before running them. Unscoped packages named `logveil` on npm and PyPI belong to other projects.
+
+### One event with Docker
+
+[![GHCR 0.1.0-rc.4](docs/readme/ghcr.svg)](https://github.com/RChefo/LogVeil/pkgs/container/logveil)
+
+Run in a POSIX shell with Linux containers on x64 or ARM64. The image reads NDJSON from stdin in strict mode.
 
 ```sh
-cd crates/logveil-cli
-cargo install --locked --path .
-cd ../../examples
-logveil redact -c logveil.toml events.ndjson
-cd ..
+printf '%s\n' '{"event":"login","token":"DEMO","status":200}' | \
+  docker run --rm -i --read-only --network none --cap-drop ALL ghcr.io/rchefo/logveil:0.1.0-rc.4
 ```
 
-The example uses strict mode and removes `env.DEMO_SECRET` by an explicit rule. Without `-c` the CLI defaults to standard mode. For a new policy, run `logveil init` and `logveil validate-config` in the project root. Apply it with `logveil redact -c logveil.toml` and stream NDJSON through stdin. Use `--format json` for a multiline document, `--output clean.ndjson` for a new file and `--stats` for counts on stderr.
+```text
+{"event":"login","token":"[REDACTED]","status":200}
+```
 
-### Before
+### Native CLI
+
+[Download the CLI](https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4) for your system or run the first command from the source checkout. With `logveil` on your PATH, pipe in NDJSON or pass a file.
+
+```sh
+cargo install --locked --path crates/logveil-cli
+logveil redact examples/events.ndjson --profile strict --stats
+```
+
+Use `--format json` for one multiline document. Use `--output clean.ndjson` for a new file. Counts go to stderr.
+
+<details>
+<summary><strong>Compare the same login event in standard mode</strong></summary>
+
+Input
 
 ```json
 {
-  "username": "RChefo",
+  "event": "login",
   "email": "demo@example.invalid",
-  "password": "DEMO_PASSWORD",
-  "authorization": "DEMO_TOKEN",
+  "token": "DEMO_TOKEN",
   "status": 200
 }
 ```
 
-### After · standard mode
+Output
 
 ```json
 {
-  "username": "RChefo",
+  "event": "login",
   "email": "d***@example.invalid",
-  "password": "[REDACTED]",
-  "authorization": "[REDACTED]",
+  "token": "[REDACTED]",
   "status": 200
 }
 ```
+
+</details>
+
+## Use an SDK
+
+[![Rust 1.88 or newer](docs/readme/rust.svg)](Cargo.toml) [![SDK documentation for RC4](docs/readme/docs.svg)](https://rchefo.github.io/LogVeil/#/docs/sdk)
+
+Open a language below. The install commands use the [verified RC4 files](INSTALL.md). See [ten standalone examples](examples/standalone/README.md) for working applications.
+
+<details>
+<summary><strong>Rust</strong> · compile once and share across threads</summary>
+
+Point a Cargo path dependency at `crates/logveil-core` in the verified source. The default redactor uses standard mode.
+
+```rust
+use logveil_core::Redactor;
+
+fn main() -> Result<(), logveil_core::Error> {
+    let redact = Redactor::default();
+    let event = br#"{"token":"DEMO","status":200}"#;
+    let report = redact.redact_json(event)?;
+    println!("{}", report.output);
+    Ok(())
+}
+```
+
+[Core API](docs/api.md) · [Bounded Tokio processing and hot reload](docs/runtime.md)
+
+</details>
+
+<details>
+<summary><strong>Node.js and TypeScript</strong> · native bindings for six targets</summary>
+
+In a Node.js 22.13+ project, install the scoped archive.
+
+```sh
+npm install --offline --ignore-scripts ./rchefo-logveil-0.1.0-rc.4.tgz
+```
+
+```ts
+import { createRedactor } from "@rchefo/logveil"
+
+const redact = createRedactor({ mode: "strict" })
+const clean = redact({ token: "DEMO", status: 200 })
+console.log(clean)
+```
+
+Use `redact.json(text)` for raw JSON. See [Express, Fastify, NestJS, Pino and Winston](docs/integrations.md).
+
+</details>
+
+<details>
+<summary><strong>Python</strong> · native wheels and structured logging</summary>
+
+In a CPython 3.10+ virtual environment, place the matching wheel in `wheels/`.
+
+```sh
+python -m pip install --no-index --find-links ./wheels logveil-sdk==0.1.0rc4
+```
+
+```python
+from logveil_sdk import Redactor
+
+redact = Redactor(mode="strict")
+clean = redact({"token": "DEMO", "status": 200})
+assert clean == {"token": "[REDACTED]", "status": 200}
+```
+
+[Batch, stream and logging APIs](docs/python.md) · [OpenTelemetry exporter](integrations/opentelemetry/README.md)
+
+</details>
+
+<details>
+<summary><strong>WebAssembly</strong> · browser and Node.js modules</summary>
+
+```sh
+npm install --offline --ignore-scripts ./rchefo-logveil-wasm-0.1.0-rc.4.tgz
+```
+
+Initialize the module once, construct an `Engine` with a JSON policy and call `free()` when done. [Executable example](scripts/check_packaged.mjs) · [Browser playground](https://rchefo.github.io/LogVeil/#/playground)
+
+</details>
 
 ## Choose a policy
 
-| Profile | Behavior |
+| Profile | What happens to a matched value |
 | --- | --- |
-| Standard | Full replacement for known fields, partial email masking |
-| Strict | Full replacement for all built-in fields |
-| Custom | Only explicitly selected fields and rules |
+| Standard | Masks email, replaces other built-in fields. The CLI default. |
+| Strict | Replaces all built-in fields, including email. The Python default. |
+| Custom | Applies only the fields and rules you specify. |
 
-Known names include API keys, headers, tokens, session IDs, identifiers, phone numbers, IP addresses, payment cards, connection strings and private keys. Field matching ignores case and common separators. Rules work across nested objects, arrays and Unicode text. Explicit rules can override defaults. [Full selector semantics and limits](docs/api.md).
+Explicit rules can override any profile. This strict policy removes a marked environment value and keeps only the last two characters of each customer reference.
 
 ```toml
 [redaction]
 mode = "strict"
-fields = ["internal_id"]
 
 [[redaction.rules]]
 path = "env.DEMO_SECRET"
@@ -74,56 +194,62 @@ path = "users.*.customer_ref"
 action = { type = "mask", keep_start = 0, keep_end = 2 }
 ```
 
-See [TOML](examples/logveil.toml) and [JSON](examples/logveil.json). A matched parent covers the entire subtree. Guardrails reject malformed records, duplicate keys, invalid options, disabled redaction and telemetry.
+Save as `logveil.toml`, run `logveil validate-config` and apply with `logveil redact -c logveil.toml`. Explore [ten presets](presets/README.md), [custom replacements](docs/api.md) and [matching rules](https://rchefo.github.io/LogVeil/#/docs/rules).
 
-## Use as a library
+## In your editor
 
-### Rust
+[Install the verified VSIX](extensions/vscode/README.md), select JSON or NDJSON and run **LogVeil: Compare Selection with Redacted Output**. Compare shows the original beside a read-only result. Copy the processed output or export to a new file.
 
-Point a Cargo path dependency at [logveil-core](crates/logveil-core). Compile once and reuse across threads. For asynchronous processing, reuse a single [Processor](docs/runtime.md) per policy. Clones share four workers by default.
+[![Actual VS Code comparison of ten NDJSON events. Email, token and session ID change while status and timing stay visible.](docs/readme/vscode.webp)](docs/readme/README.md#editors)
 
-```rust
-use logveil_core::Redactor;
+[Chefo IDE capture](docs/readme/README.md#editors) · [Editor limits and clearing previews](extensions/vscode/README.md)
 
-fn main() -> Result<(), logveil_core::Error> {
-    let engine = Redactor::default();
-    let result = engine.redact_json(br#"{"password":"DEMO","status":200}"#)?;
-    println!("{}", result.output);
-    Ok(())
-}
-```
+## Architecture and integrations
 
-### JavaScript and TypeScript
+![Input validation, local Rust policy and output handling. Only successfully processed events go to the sink.](docs/readme/flow.svg)
 
-For the verified archive run `npm install --offline --ignore-scripts ./rchefo-logveil-0.1.0-rc.4.tgz`. From this checkout run `npm ci` and `npm run build:sdk` first. The local npm workspace resolves the import. For a separate app on the same machine install the built local folder using its absolute path.
+The [core](ARCHITECTURE.md) validates and writes raw JSON in one pass. The optional async runtime adds ordered batches, backpressure and atomic policy changes. Rejected updates leave the last valid policy active.
 
-```ts
-import { createRedactor } from "@rchefo/logveil"
+| Application | Integration |
+| --- | --- |
+| Rust services | [Tracing](docs/integrations.md) · [Tokio](docs/runtime.md) |
+| Web servers | [Express, Fastify and NestJS](docs/integrations.md) |
+| Log exporters | [Pino, Winston and Python logging](docs/integrations.md) · [OpenTelemetry](integrations/opentelemetry/README.md) |
+| Persistent clients | [Go](integrations/go/README.md) · [Java and Spring Boot](integrations/java/README.md) |
+| Pipelines | [Docker](integrations/docker/README.md) · [GitHub Action](integrations/action/README.md) |
 
-const redact = createRedactor({ mode: "strict", fields: ["internal_id"] })
-const clean = redact({ username: "RChefo", password: "DEMO_PASSWORD" })
-console.log(clean)
-```
+## Performance
 
-Use `redact.json(text)` for raw JSON. Catch failures and drop the failed event. Never log the source as a fallback. [Express, Fastify, NestJS, Pino, Winston, tracing and Python logging recipes](docs/integrations.md).
+[![Median RC4 Rust throughput of 1,431,754 flat or 598,059 nested events per second on one thread.](docs/readme/throughput.svg)](https://rchefo.github.io/LogVeil/#/benchmarks)
 
-### Python
+[Controlled RC4 rebuild](docs/phase6/PERFORMANCE.md) · Windows x64 · Ryzen 7 5700X · Rust 1.100.1. Each point is the median of 12 fresh processes, each handling one million synthetic records after warm-up. These figures measure the core at `32bb422`. I/O, bindings and real event shapes change throughput.
 
-[Install the matching wheel](INSTALL.md) or [build from source](docs/python.md). Python defaults to strict for compatibility. The native binding has no CLI dependency.
+[Interactive benchmarks](https://rchefo.github.io/LogVeil/#/benchmarks) · [Raw results](benchmarks/phase6/rust1100/rates.csv) · [Reproduction guide](BENCHMARKS.md)
 
-```python
-from logveil_sdk import Redactor
+## Platform verification
 
-redact = Redactor(mode="strict")
-clean = redact({"status": 200, "password": "DEMO"})
-assert clean == {"status": 200, "password": "[REDACTED]"}
-```
+[![Six native targets](docs/readme/platforms.svg)](https://github.com/RChefo/LogVeil/actions/runs/51593938824/attempts/3) [![RC4 Rust workspace line coverage on Windows x64, 95.54 percent](docs/readme/coverage.svg)](docs/readme/rust-coverage.json)
 
-[Ten standalone consumers](examples/standalone/README.md) include minimal installation tests for the SDKs and frameworks.
+All ten [release checks](https://github.com/RChefo/LogVeil/actions/runs/51593938824/attempts/3) passed at [8e3e29a](https://github.com/RChefo/LogVeil/commit/8e3e29aaa046f297e82681d24a986c375011a573). The coverage sample includes 1,242 of 1,300 instrumented Rust lines on Windows x64. It excludes other languages and native binding crates.
+
+| Native CI | x64 | ARM64 |
+| --- | --- | --- |
+| Windows | [Server 2025](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498309017) | [Windows 11](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498248337) |
+| Linux | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498341908) | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498325010) |
+| macOS | [Intel](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498300573) | [Apple Silicon](https://github.com/RChefo/LogVeil/actions/runs/51593938824/job/159498246360) |
+
+## Privacy limits
+
+Field names drive matching. **Unknown aliases, free text, keys, embedded JSON strings and unmarked environment values can pass through.** Standard email masking exposes the domain. Start with strict mode, review overrides and test the exact schema you emit.
+
+The default limit is 1 MiB per record and 64 nested containers. Earlier successful NDJSON records can remain after a later failure. [Review the privacy boundary](SECURITY.md) before integrating. This preview carries no production or compliance guarantee.
 
 ## Build the workspace
 
-Use a recent stable Rust toolchain with the platform linker, Node.js 22.13+ or 24 LTS and npm. The WebAssembly build uses a locked local generator. The CLI alone requires only Rust and native build tools.
+<details>
+<summary><strong>Run the SDKs and website from source</strong></summary>
+
+Use recent stable Rust, native build tools, Node.js 22.13+ and npm from the repository root.
 
 ```sh
 cargo build --locked --release -p logveil-cli
@@ -135,54 +261,14 @@ npm run build:web
 npm run preview
 ```
 
-Open the loopback URL printed by Vite. Use `#/docs`, `#/benchmarks` or `#/playground`. Run `npm run dev` during development. Rebuild the SDK and WebAssembly after Rust changes. Run `node examples/node.mjs` or `cargo run -p logveil-core --example tracing` for terminal examples.
+Open the loopback URL printed by Vite. Run `node examples/node.mjs` or `cargo run -p logveil-core --example tracing` to exercise the native integrations.
 
-![Live local playground](docs/phase6/screens/playground.png)
-
-[Homepage](docs/phase6/screens/desktop.png) · [Mobile output](docs/phase6/screens/mobile.png) · [Tablet docs](docs/phase6/screens/tablet.png) · [Measurements](docs/phase6/screens/measurements.png)
-
-## Choose an integration
-
-| Surface | Engine connection | Best fit |
-| --- | --- | --- |
-| [Rust](docs/api.md) | In process, compiled policy | Typed events, raw JSON, buffer reuse |
-| [Async Rust](docs/runtime.md) | Fixed workers with Tokio backpressure | Ordered batches, live updates, graceful drain |
-| CLI | Bounded reader and writer | Files, pipes and NDJSON |
-| [Node and TypeScript](packages/typescript) | N-API | Objects, raw JSON, async iterables |
-| [Python](docs/python.md) | PyO3 | Batch processing and logging |
-| [Go](integrations/go/README.md) and [Java](integrations/java/README.md) | Persistent CLI process | Compact JSON with per-call deadlines |
-| [Spring Boot](integrations/java/README.md#spring-boot) | Managed Java client | Inject a shared policy client |
-| [OpenTelemetry](integrations/opentelemetry/README.md) | Python SDK exporter | Structured log projection |
-| [Docker](integrations/docker/README.md) | Native, non-root scratch image | Read-only pipelines |
-| [GitHub Actions](integrations/action/README.md) | Local WebAssembly | Process workspace files before downstream steps |
-| [VS Code](extensions/vscode/README.md) and browser | Local WebAssembly | Preview, compare, copy and export |
-
-Start with [ten editable strict presets](presets/README.md) for APIs, identity, web, cloud, financial, healthcare and other event schemas. Test the exact fields your application emits. A preset cannot establish compliance.
-
-## Architecture and performance
-
-[Configuration](crates/logveil-config) compiles TOML or JSON into an immutable [redactor](crates/logveil-core). Raw JSON takes a single validation and serialization pass. The value API returns a new tree. The optional [runtime](crates/logveil-runtime) adds concurrency without pulling Tokio into the CLI. [Architecture decisions](ARCHITECTURE.md).
-
-On Windows x64 the [Rust 1.100.1 build](benchmarks/phase6/rust1100/rates.csv) measured **1,431,754 flat and 598,059 nested records/s** for RC4. Each figure is the median of twelve processes on one pinned Ryzen 7 5700X thread with one million synthetic records per process. The difference from RC3 was below 1% in this comparison. Earlier binaries still measured 2–5% slower on RC4. [See how the build path and compiler affected the comparison](docs/phase6/PERFORMANCE.md).
-
-## Platform validation
-
-The Checks badge shows the latest manual Checks run on main. For a complete result, open the run and confirm that all six native jobs, both container jobs, the browser suite and distribution verification passed at the same revision.
-
-[All six earlier RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These earlier runs document platform coverage. The [release notes](https://github.com/RChefo/LogVeil/releases) identify the exact release run.
-
-| Native runner | x64 | ARM64 |
-| --- | --- | --- |
-| Windows | [Server 2025](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907592) | [Windows 11](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907465) |
-| Linux | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368906979) | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907385) |
-| macOS | [Intel](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907411) | [Apple Silicon](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907343) |
-
-The table links to the original RC4 archive tests. The consolidated workflow now targets the standard macos-latest image for Apple Silicon and checks the native architecture. [Earlier verification and capacity limits](docs/phase5/REVIEW.md) · [Dependency review](docs/phase6/DEPENDENCIES.md) · [Signing and distribution gates](docs/release.md).
-
-## Limits
-
-Matching is based on field names. Unknown aliases, free-form text, embedded JSON strings, object keys and unmarked environment values may contain sensitive data. Email masking reveals a domain. Use strict mode and review any overrides. Default limits are 1 MiB per record and 64 containers. A JSON file is one document. NDJSON streams one event at a time. Earlier processed records can remain after failure. [Read the privacy boundary](SECURITY.md) before integration.
+</details>
 
 ## Contribute
 
-See [contributing](CONTRIBUTING.md), [roadmap](ROADMAP.md), [community guidelines](CODE_OF_CONDUCT.md) and [changelog](CHANGELOG.md). Use synthetic fixtures only. Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). Dependency licenses remain in force.
+Found an unexpected match? [Open an issue](https://github.com/RChefo/LogVeil/issues) with a **synthetic** reproduction. Report security concerns [privately](SECURITY.md#report-privately). The preview is in feature freeze. Feedback on compatibility, privacy and packaging is especially useful.
+
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+
+Maintained by [RChefo](https://github.com/RChefo). Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). Third-party terms still apply.

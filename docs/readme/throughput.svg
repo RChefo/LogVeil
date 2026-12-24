@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 184" role="img" aria-labelledby="heading chart">
+  <title id="heading">RC4 Rust core median records per second</title>
+  <desc id="chart">Flat events 1,431,754. Nested events 598,059. Both bars start at zero and use a shared linear scale.</desc>
+  <defs>
+    <pattern id="ticks" width="6" height="20" patternUnits="userSpaceOnUse">
+      <path stroke="#0f281c" stroke-width="1.4" d="M3 0v20"/>
+    </pattern>
+  </defs>
+  <rect width="880" height="184" rx="12" fill="#102018"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="33" y="40" font-size="19" fill="#c6d9c9">Rust core · records per second</text>
+    <text x="847" y="40" font-size="18" text-anchor="end" fill="#c6d9c9">One thread · median of 12 runs</text>
+    <g font-size="24" fill="#f4f7f1">
+      <text x="33" y="92">Flat</text><text x="33" y="146">Nested</text>
+      <g text-anchor="end" font-weight="bold">
+        <text x="847" y="92">1,431,754</text>
+        <text x="847" y="146">598,059</text>
+      </g>
+    </g>
+  </g>
+  <path fill="#274336" d="M146 70h540v26H146zM146 124h540v26H146z"/>
+  <path fill="#c3f684" d="M146 70h540v26H146z"/>
+  <path fill="#8cd6b2" d="M146 124h225.56v26H146z"/>
+  <path fill="url(#ticks)" d="M146 70h540v26H146zM146 124h225.56v26H146z"/>
+</svg>

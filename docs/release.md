@@ -28,6 +28,8 @@ Deploy the reviewed web ZIP through [Website](../.github/workflows/pages.yml) on
 
 ## Registry safeguards
 
+Use the [protected distribution workflow and owner checklist](registry.md) with a signed GitHub prerelease. The default checks all four formats without writing to registries.
+
 - Publish only after confirming the authenticated owner and current namespace state. A missing listing does not establish permission. Protect accounts with MFA and prefer trusted publishing over long-lived secrets. Never post tokens in issues or logs.
 - [Containers](../.github/workflows/containers.yml) verifies the published prerelease and GitHub provenance before loading both tested Linux image archives. Only the RC4 version and architecture-specific prerelease tags are allowed. Verify the registry digest and public visibility separately. No latest tag.
 - npm requires control of the rchefo scope. Only the staged six-target and WASM tarballs use public access with the next tag. Check both with `npm publish FILE --dry-run --ignore-scripts --access public --tag next`. The source workspace and unscoped compatibility shim stay private.

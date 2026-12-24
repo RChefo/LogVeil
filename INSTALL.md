@@ -39,6 +39,15 @@ cd logveil-0.1.0-rc.4-linux-x64
 
 Without a policy the CLI uses standard mode, including partial email masking. Pass `--profile strict` for complete replacement on known fields. Drop failed records. Review the [privacy limits](https://github.com/RChefo/LogVeil/blob/v0.1.0-rc.4/SECURITY.md).
 
+## Public container
+
+[GHCR](https://github.com/RChefo/LogVeil/pkgs/container/logveil) serves the Linux amd64 and ARM64 images. Both use strict mode by default. Run the example from the source tree with a POSIX shell. For immutable pulls replace the version tag with `@sha256:9de528312e09602ad3fc20d0e6423130e8a963c8c60d2a59e7082f609b3c8ecd` after the image name.
+
+```sh
+docker pull ghcr.io/rchefo/logveil:0.1.0-rc.4
+docker run --rm -i --network none --read-only --cap-drop ALL ghcr.io/rchefo/logveil:0.1.0-rc.4 < examples/events.ndjson
+```
+
 ## SDKs and integrations
 
 Verify each file above before use. The following commands use local assets or the extracted source. They require no registry entry for LogVeil.
