@@ -40,6 +40,10 @@ for path in (root / ".github").rglob("*.yml"):
         for name, job in data["jobs"].items():
             if "permissions" in job:
                 expected = {
+                    ("publish.yml", "verify"): ("", {"contents:read", "attestations:read"}),
+                    ("publish.yml", "publish"): ("${{ inputs.channel }}", {
+                        "contents:read", "attestations:read", "id-token:write"
+                    }),
                     ("pages.yml", "site"): ("", {"contents:read", "actions:read"}),
                     ("pages.yml", "deploy"): ("github-pages", {"pages:write", "id-token:write"}),
                     ("provenance.yml", "sign"): ("logveil-provenance", {

@@ -1,0 +1,117 @@
+name: Distribute signed preview
+run-name: ${{ inputs.publish && 'Distribute' || 'Check only' }} · ${{ inputs.channel }} · ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Signed preview tag, for example v0.1.0-rc.4
+        type: string
+        required: true
+      revision:
+        description: Full 40-character source commit from the approved release
+        type: string
+        required: true
+      channel:
+        type: choice
+        options: [npm, pypi, crates, marketplace]
+        required: true
+      publish:
+        description: Upload the verified files to this registry
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: distribute-${{ inputs.channel }}
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag }}
+  REVISION: ${{ inputs.revision }}
+jobs:
+  verify:
+    if: github.repository == 'RChefo/LogVeil' && github.ref == 'refs/heads/main' && github.actor == 'RChefo' && github.triggering_actor == 'RChefo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+        with:
+          cosign-release: v3.1.7
+      - name: Verify the release tag, Sigstore bundle, provenance and package contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/registry.py "$TAG" "$REVISION"
+      - name: Dry run both scoped packages and test the installed engines
+        run: |
+          for package in dist/npm/*.tgz; do
+            npm publish "./$package" --dry-run --offline --access public --tag next --ignore-scripts
+          done
+          mkdir "$RUNNER_TEMP/consumer"
+          cp scripts/check_packaged.mjs "$RUNNER_TEMP/consumer/"
+          npm install --prefix "$RUNNER_TEMP/consumer" --offline --ignore-scripts --no-audit dist/npm/*.tgz
+          node "$RUNNER_TEMP/consumer/check_packaged.mjs"
+      - name: Validate crate upload metadata
+        run: python3 scripts/crate_upload.py "$TAG" "$REVISION"
+      - name: Install and test the signed Linux wheel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index dist/pypi/*manylinux*x86_64.whl
+          "$RUNNER_TEMP/venv/bin/python" -I -c 'from logveil_sdk import Redactor; assert Redactor(mode="strict")({"token":"DEMO"}) == {"token":"[REDACTED]"}'
+  publish:
+    needs: verify
+    if: inputs.publish && github.actor == 'RChefo' && github.triggering_actor == 'RChefo' && contains(fromJSON('["npm","pypi","crates","marketplace"]'), inputs.channel)
+    environment: ${{ inputs.channel }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+        with:
+          cosign-release: v3.1.7
+      - name: Verify the release tag, Sigstore bundle, provenance and package contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/registry.py "$TAG" "$REVISION"
+      - name: Publish scoped packages under next
+        if: inputs.channel == 'npm'
+        run: |
+          for package in dist/npm/*.tgz; do
+            npm publish "./$package" --registry=https://registry.npmjs.org/ --ignore-scripts --tag next --access public --provenance
+          done
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        if: inputs.channel == 'pypi'
+        with:
+          packages-dir: dist/pypi/
+          attestations: true
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
+        if: inputs.channel == 'crates'
+        id: cargo
+      - name: Upload unchanged crate files in dependency order
+        if: inputs.channel == 'crates'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.cargo.outputs.token }}
+        run: python3 scripts/crate_upload.py "$TAG" "$REVISION" --publish
+      - name: Submit the numeric prerelease VSIX
+        if: inputs.channel == 'marketplace'
+        run: |
+          npm ci --prefix extensions/vscode --ignore-scripts --no-audit
+          extensions/vscode/node_modules/.bin/vsce publish --oidc --pre-release --packagePath dist/marketplace/*.vsix
