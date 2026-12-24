@@ -1,6 +1,6 @@
 # Local GitHub Action
 
-Use the bundled action directory with Node 22.13+ and Bash on the runner. In the source checkout first build the browser engine using `npm ci` and `npm run build:wasm` with Rust, wasm32-unknown-unknown and wasm-bindgen-cli 0.2.130 installed. The prebuilt archive includes the module. Run `npm run test:action` from the checkout root.
+Use the bundled action directory with Node 22.13+ and Bash on the runner. In the source checkout first build the browser engine using `npm ci` and `npm run build:wasm` with Rust, the wasm32-unknown-unknown target and the locked generator in `tools/wasm-build`. The prebuilt archive includes the module. Run `npm run test:action` from the checkout root.
 
 ```yaml
 - uses: ./integrations/action

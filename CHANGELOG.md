@@ -2,6 +2,9 @@
 
 ## 0.1.0-rc.4 · Source preview
 
+- Stage the tested native packages, wheels, browser artifacts and Linux images in the consolidated workflow. Verify the hosted Apple Silicon architecture on the Xcode 27 image.
+- Generate matching WebAssembly bindings from a dedicated lockfile. Include the generator in dependency checks.
+- Compare retained binaries with clean builds and permutation controls. Keep the worker bounds unchanged.
 - Bound worker threads inside the async processor, including policy reads. Keep admission cancellable and share capacity across clones.
 - Exercise an independent default Tokio consumer, concurrent policy changes, cancellation and draining after closure.
 - Add architecture checks, Windows process timing, isolated clipboard verification and unsigned native candidate inventory checks. Use manual dispatch for hosted validation.

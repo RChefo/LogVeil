@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((inputs.target == 'all' || inputs.target == 'native') && '["windows-2025","ubuntu-24.04","macos-15","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
+        os: ${{ fromJSON((inputs.target == 'all' || inputs.target == 'native') && '["windows-2025","ubuntu-24.04","xcode-27","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -69,7 +69,8 @@ jobs:
       - name: Exercise the independent consumer with default Tokio settings
         run: cargo run --locked --release --manifest-path benchmarks/default-consumer/Cargo.toml -- 30
       - run: rustup target add wasm32-unknown-unknown
-      - run: cargo install wasm-bindgen-cli --locked --version 0.2.130
+      - run: cargo fmt --manifest-path tools/wasm-build/Cargo.toml --check
+      - run: cargo clippy --manifest-path tools/wasm-build/Cargo.toml --locked --all-targets -- -D warnings
       - run: npm run build:wasm
       - run: npm run test:wasm
       - run: npm run test:action
@@ -97,6 +98,18 @@ jobs:
       - run: python scripts/check_docs.py
       - run: node scripts/stage.mjs
       - run: python scripts/candidate.py
+        env:
+          LOGVEIL_REQUIRE_CLEAN: "1"
+      - name: Retain the tested native package and installed wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            target/candidates/**/*.tar.gz*
+            target/wheels/*.whl
+            target/validation/*
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -117,8 +130,12 @@ jobs:
           node-version: 24
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
+      - run: python3 scripts/ci_platform.py
+        env:
+          EXPECTED_RUNNER: ubuntu-24.04
       - run: rustup target add wasm32-unknown-unknown
-      - run: cargo install wasm-bindgen-cli --locked --version 0.2.130
+      - run: cargo fmt --manifest-path tools/wasm-build/Cargo.toml --check
+      - run: cargo clippy --manifest-path tools/wasm-build/Cargo.toml --locked --all-targets -- -D warnings
       - run: npm ci
       - run: npm run build:sdk
       - run: npm run build:wasm
@@ -139,6 +156,13 @@ jobs:
       - run: npm run build:web
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:web
+      - run: python3 scripts/package_browser.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-${{ github.run_attempt }}
+          path: target/browser/*
+          if-no-files-found: error
+          retention-days: 1
   container:
     if: inputs.target == 'all' || startsWith(inputs.target, 'ubuntu-')
     timeout-minutes: 15
@@ -156,6 +180,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - run: python3 scripts/ci_platform.py
+        env:
+          EXPECTED_RUNNER: ${{ matrix.os }}
       - run: rustup target add ${{ env.TARGET }}
       - run: |
           test "$(docker info -f '{{.Architecture}}')" = "$(uname -m)"
@@ -164,3 +191,59 @@ jobs:
       - run: python3 integrations/docker/prepare.py --arch ${{ env.ARCH }}
       - run: docker build -t logveil:local --build-arg TARGETARCH=${{ env.ARCH }} target/docker-context
       - run: python3 integrations/docker/test.py
+      - name: Save the tested local image without pushing
+        run: |
+          mkdir -p target/images
+          docker save logveil:local -o "target/images/logveil-$ARCH.tar"
+          python3 scripts/check_paths.py target/images
+          cd target/images
+          sha256sum *.tar > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: container-${{ env.ARCH }}-${{ github.run_attempt }}
+          path: target/images/*
+          if-no-files-found: error
+          retention-days: 1
+  distribution:
+    if: inputs.target == 'all'
+    needs: [native, browser, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: target/raw
+          pattern: '{native,browser,container}-*'
+      - name: Check source, six native archives and wheels, both images and browser artifacts
+        run: |
+          python scripts/assemble.py target/raw target/preview "$GITHUB_RUN_ID"
+          (cd target/preview && sha256sum --check SHA256SUMS.txt)
+          digest=$(sha256sum target/preview/SHA256SUMS.txt | cut -d ' ' -f 1)
+          echo "Manifest SHA-256 $digest"
+          python scripts/verify_preview.py target/preview "$GITHUB_SHA" "$GITHUB_RUN_ID" "$digest"
+          python -m pip install twine
+          python -m twine check --strict target/preview/*.whl
+      - name: Install the packed SDK and WASM offline in a new consumer
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cp scripts/check_packaged.mjs "$RUNNER_TEMP/consumer/"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{"private":true,"type":"module"}' > package.json
+          npm install --offline --no-audit --no-fund --ignore-scripts "$GITHUB_WORKSPACE"/target/preview/*.tgz
+          node check_packaged.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-preview-${{ github.run_attempt }}
+          path: target/preview/*
+          if-no-files-found: error
+          retention-days: 1

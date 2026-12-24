@@ -6,6 +6,7 @@ build-backend = "maturin"
 name = "logveil-sdk"
 version = "0.1.0rc4"
 requires-python = ">=3.10"
+readme = "README.md"
 description = "Local evaluation of native LogVeil bindings"
 classifiers = ["Private :: Do Not Upload"]
 

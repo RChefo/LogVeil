@@ -7,11 +7,12 @@ version = "0.1.0-rc.4"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
+repository = "https://github.com/RChefo/LogVeil"
 publish = false
 
 [workspace.dependencies]
-logveil-core = { path = "crates/logveil-core" }
-logveil-config = { path = "crates/logveil-config" }
+logveil-core = { path = "crates/logveil-core", version = "=0.1.0-rc.4" }
+logveil-config = { path = "crates/logveil-config", version = "=0.1.0-rc.4" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 

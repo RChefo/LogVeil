@@ -49,6 +49,12 @@ test('read local commands, search docs and compare nested measurements', async (
     await page.getByRole('button', { name: 'Hide result' }).click()
   }
   await page.getByText('Read docs').click()
+  const original = page.viewportSize()
+  await page.setViewportSize({ width: 820, height: 1060 })
+  const topics = page.locator('.topics')
+  await expect(topics).toBeVisible()
+  expect(await topics.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.setViewportSize(original)
   const input = page.getByLabel('Search documentation')
   await input.fill('unknown-alias-not-in-docs')
   await expect(page.getByText('No matching topics')).toBeVisible()
@@ -59,7 +65,8 @@ test('read local commands, search docs and compare nested measurements', async (
   await page.getByText('Benchmarks', { exact: true }).click()
   await page.getByRole('button', { name: /nested/i }).click()
   await expect(page.locator('.bench pre')).toContainText('nested 1000000')
-  await expect(page.locator('.axis i')).toHaveCount(18)
+  await expect(page.locator('.axis i')).toHaveCount(24)
+  await expect(page.locator('.plots .eyebrow')).toHaveText(['v0.1.0-rc.3', 'v0.1.0-rc.4'])
 })
 test('all documentation topics render accessibly', async ({ page }) => {
   test.setTimeout(150000)

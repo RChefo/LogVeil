@@ -8,11 +8,43 @@ import zipfile
 from pathlib import Path
 
 import check_paths
-from check_bundle import check_wheel
+from check_bundle import check_wheel, digest
 from release_metadata import copy_wheel
+from verify_preview import verify
 
 
 class DistributionTests(unittest.TestCase):
+    def test_approved_inputs_are_bound_to_one_revision(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            evidence = {
+                "source": "abc",
+                "run_id": "123",
+                "signed": False,
+                "version": json.loads(Path("package.json").read_bytes())["version"],
+            }
+            actual = json.dumps(evidence).encode()
+            record = path / "revision.json"
+            record.write_bytes(actual)
+            listing = f"{digest(actual)}  revision.json\n".encode()
+            (path / "SHA256SUMS.txt").write_bytes(listing)
+            expected = digest(listing)
+            verify(path, "abc", "123", expected)
+            for revision, run, approved in (
+                ("bad", "123", expected),
+                ("abc", "124", expected),
+                ("abc", "123", "0" * 64),
+            ):
+                with self.assertRaises(ValueError):
+                    verify(path, revision, run, approved)
+            record.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "asset digest"):
+                verify(path, "abc", "123", expected)
+            record.write_bytes(actual)
+            (path / "extra").write_bytes(b"unexpected")
+            with self.assertRaisesRegex(ValueError, "asset set"):
+                verify(path, "abc", "123", expected)
+
     def test_archive_in_archive(self):
         inner = io.BytesIO()
         with zipfile.ZipFile(inner, "w") as nested:

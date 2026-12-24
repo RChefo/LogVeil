@@ -6,7 +6,7 @@
 4. Before distribution, complete license and dependency review, establish private reporting, review data handling independently, verify [native evidence](phase5/native.json) against the intended source revision and decide on signing, provenance and supported architectures. Confirm clean source installs on each target.
 5. Use synthetic fixtures for evaluation. Consider a tagged CLI preview after owner authorization. Keep SDK distribution local until the package scope and native platform strategy are approved. Keep all packages unpublished. Request separate owner approval before signing, package registration, a release or deployment.
 
-The current source preview is 0.1.0-rc.4. First-party MIT metadata is provisional. The Python distribution uses the equivalent 0.1.0rc4 version. Run only on standard GitHub-hosted runners while the repository is public. The Checks workflow includes native package validation. Use the separate candidate workflow only when fresh binaries are needed. When a standard Apple Silicon runner cannot be assigned, dispatch Checks with `macos-26` or `xcode-27`. Keep a record of which OS actually executed each test. Build a wheel for each applicable platform and test it from a fresh environment. Inspect archived notices and the wheel SBOM.
+The current source preview is 0.1.0-rc.4. First-party MIT metadata is provisional. The Python distribution uses the equivalent 0.1.0rc4 version. Run only on standard GitHub-hosted runners while the repository is public. The consolidated Checks workflow stages native packages and installed wheels on all six systems, browser artifacts and two tested local images. Use the separate candidate workflow for an isolated native rebuild. The default Apple Silicon label is `xcode-27`. A targeted run on another standard arm64 label can diagnose capacity issues. It cannot replace a complete run. See [distribution rehearsal and signing](phase6/DISTRIBUTION.md). Keep a record of which OS actually executed each test. Build a wheel for each applicable platform and test it from a fresh environment. Inspect archived notices and the wheel SBOM.
 
 Before signing, match each archive digest to the source revision, runner architecture and run attempt. Rebuild any modified input. Review platform-specific notices, the [historical dependency inventory](phase4/dependencies.csv) and current lockfiles. The native SBOM covers normal Rust dependencies of the CLI and Node addon only. Checksums and build metadata are unsigned. Require an approved signing identity and independent verification of signatures and provenance before distribution. Neither workflow has write or identity-token permissions.
 
@@ -18,7 +18,7 @@ The native notice collector uses [the napi-rs license](licenses/napi-rs.txt) for
 
 | Ecosystem | Local identifiers | Publication gate |
 | --- | --- | --- |
-| npm | @rchefo/logveil and @rchefo/logveil-wasm | Verify [scope](https://docs.npmjs.com/about-scopes/) access. Decide platform-specific packages or a loader before publishing native code. Keep the unscoped compatibility alias local. |
+| npm | @rchefo/logveil and @rchefo/logveil-wasm | Verify [scope](https://docs.npmjs.com/about-scopes/) access. Review the six-target local loader and package size before publishing native code. Keep the unscoped compatibility alias local. |
 | Python | logveil-sdk, imported as logveil_sdk | Verify [normalized project name](https://packaging.python.org/en/latest/specifications/name-normalization/) and wheel compatibility. The import logveil_local remains supported. |
 | Rust | logveil-core, logveil-config, logveil-runtime, logveil-cli and private binding crates | Confirm ownership, publish order and semver path dependencies. Binary name is logveil. |
 | Go | github.com/RChefo/LogVeil/integrations/go | Use local replace until the owner authorizes a module tag. |
@@ -38,4 +38,4 @@ Use `python scripts/verify_release.py DIRECTORY --wheelhouse WHEELHOUSE` with a 
 
 ## Changes that need coordinated updates
 
-The wasm-bindgen crate and binary must have matching versions. Change both the manifest and build documentation plus CI together. Regenerate the web module, run shared tests, and regenerate screenshots after visible behavior changes. Review the built-in field list as a public compatibility surface. Changes can reveal data or remove information that operators expect to keep.
+Keep the wasm-bindgen dependency and tools/wasm-build generator on the same version. Update both locks and run the generator checks in CI. Regenerate the web module, run shared tests, and regenerate screenshots after visible behavior changes. Review the built-in field list as a public compatibility surface. Changes can reveal data or remove information that operators expect to keep.

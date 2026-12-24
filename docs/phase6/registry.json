@@ -1,0 +1,57 @@
+{
+  "npm": {
+    "url": "https://registry.npmjs.org/@rchefo%2flogveil",
+    "status": 404,
+    "utc": "2026-12-24T11:49:10.678227+00:00"
+  },
+  "npm_wasm": {
+    "url": "https://registry.npmjs.org/@rchefo%2flogveil-wasm",
+    "status": 404,
+    "utc": "2026-12-24T11:49:12.358189+00:00"
+  },
+  "owner": {
+    "url": "https://registry.npmjs.org/-/user/org.couchdb.user:rchefo",
+    "status": 401,
+    "utc": "2026-12-24T11:49:14.041657+00:00"
+  },
+  "python": {
+    "url": "https://pypi.org/pypi/logveil-sdk/json",
+    "status": 404,
+    "utc": "2026-12-24T11:49:15.603282+00:00"
+  },
+  "logveil-core": {
+    "url": "https://crates.io/api/v1/crates/logveil-core",
+    "status": 404,
+    "utc": "2026-12-24T11:49:17.129585+00:00"
+  },
+  "logveil-runtime": {
+    "url": "https://crates.io/api/v1/crates/logveil-runtime",
+    "status": 404,
+    "utc": "2026-12-24T11:49:18.923488+00:00"
+  },
+  "logveil-cli": {
+    "url": "https://crates.io/api/v1/crates/logveil-cli",
+    "status": 404,
+    "utc": "2026-12-24T11:49:20.826393+00:00"
+  },
+  "logveil-config": {
+    "url": "https://crates.io/api/v1/crates/logveil-config",
+    "status": 404,
+    "utc": "2026-12-24T11:49:22.631585+00:00"
+  },
+  "marketplace": {
+    "url": "https://marketplace.visualstudio.com/items?itemName=rchefo.logveil",
+    "status": 404,
+    "utc": "2026-12-24T11:49:24.327972+00:00"
+  },
+  "docker": {
+    "url": "https://hub.docker.com/v2/repositories/rchefo/logveil/",
+    "status": 404,
+    "utc": "2026-12-24T11:49:26.128103+00:00"
+  },
+  "ghcr": {
+    "url": "https://ghcr.io/v2/rchefo/logveil/tags/list",
+    "status": 401,
+    "utc": "2026-12-24T11:49:27.792836+00:00"
+  }
+}

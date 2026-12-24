@@ -46,7 +46,7 @@ print(engine.redact({"token": "DEMO", "status": 200}))`,
     'Set LOGVEIL_BIN to the absolute path of the release CLI. Use Maven and a JDK with Java 17 or later.',
   ],
   WebAssembly: [
-    'npm ci\nnpm run build:wasm',
+    'rustup target add wasm32-unknown-unknown\nnpm ci\nnpm run build:wasm',
     `import init, { Engine } from './packages/wasm/engine/logveil.js'
 await init()
 const engine = new Engine('{}')
@@ -55,7 +55,7 @@ try {
 } finally {
   engine.free()
 }`,
-    'Use a matching wasm-bindgen CLI and the wasm32-unknown-unknown target. Run as a browser module from the checkout root over local HTTP.',
+    'The checkout includes a locked bindings generator. Run the example as a browser module from the checkout root over local HTTP.',
   ],
 }
 export function Snippet({ code, label = 'Copy code' }: { code: string; label?: string }) {

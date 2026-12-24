@@ -581,6 +581,11 @@
     margin: 0 0 22px;
   }
 }
+@media (min-width: 676px) and (max-width: 850px) {
+  .topics {
+    flex-wrap: wrap;
+  }
+}
 @media (max-width: 675px) {
   .plots {
     grid-template-columns: 1fr;

@@ -54,10 +54,10 @@ test('documentation links, jump targets, snippets and all SDK previews', async (
     }
     if (hash === '#/playground') await page.getByText('3 changed').waitFor()
     if (hash === '#/benchmarks') {
-      await expect(page.locator('.plots strong')).toHaveText(['1,224,697', '1,270,724'])
+      await expect(page.locator('.plots strong')).toHaveText(['1,426,716', '1,431,754'])
       await copies(page.locator('.bench .snippet'), page)
       await page.getByRole('button', { name: /nested/i }).click()
-      await expect(page.locator('.plots strong')).toHaveText(['491,593', '543,585'])
+      await expect(page.locator('.plots strong')).toHaveText(['595,108', '598,059'])
       await copies(page.locator('.bench .snippet'), page)
     }
     if (hash === '#/home') {

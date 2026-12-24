@@ -2,6 +2,8 @@
 
 ## 0.1.0-rc.4
 
+The [controlled rebuild investigation](docs/phase6/PERFORMANCE.md) reproduces the earlier slowdown with retained executables and tests whether it survives a clean rebuild. The browser charts use the twelve-process medians from the Rust 1.100.1 comparison.
+
 The [default consumer review](docs/phase5/REVIEW.md) compares thread growth under simultaneous ordered batches and streaming. The supervisor stopped RC3 at 136 process threads. The revised processor ran for 600 seconds and peaked at 24 process threads. This is a resource-bound test. For paired CLI, core, asynchronous, Node, Python and WebAssembly results see [the RC4 measurements](docs/phase5/PERFORMANCE.md).
 
 ## Local 0.1.0-rc.3

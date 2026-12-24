@@ -1,0 +1,37 @@
+{
+  "rustc": [
+    "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "binary: rustc",
+    "commit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1",
+    "commit-date: 2026-03-25",
+    "host: x86_64-pc-windows-msvc",
+    "release: 1.94.1",
+    "LLVM version: 21.1.8"
+  ],
+  "cpu_index": 4,
+  "rc3": "8a15182fbc92b24dd791072e3a1feef31097f7ca",
+  "rc4": "32bb4228a5028751c8e013f446ae8eead41ef62c",
+  "build": "cargo build --offline --locked --release, incremental disabled",
+  "code": {
+    "rc3": {
+      "bytes": 239332,
+      "sha256": "2547a9b0cf52f15d3530ca84f2a7d0ab4b54fcf16a5e992637733f352a96c3dd"
+    },
+    "rc4": {
+      "bytes": 239332,
+      "sha256": "33e15bde26ea19b3b8d8aa96638d06bb17ec2a27052b255f51640b8ce5f69cbe"
+    },
+    "rc4_with_rc3_metadata": {
+      "bytes": 239332,
+      "sha256": "2547a9b0cf52f15d3530ca84f2a7d0ab4b54fcf16a5e992637733f352a96c3dd"
+    },
+    "rc3_with_rc4_metadata": {
+      "bytes": 239332,
+      "sha256": "33e15bde26ea19b3b8d8aa96638d06bb17ec2a27052b255f51640b8ce5f69cbe"
+    }
+  },
+  "changes": [
+    "Cargo.toml",
+    "benchmarks/probe/Cargo.lock"
+  ]
+}

@@ -5,6 +5,7 @@ updates:
       - /
       - /examples/standalone/rust
       - /examples/standalone/tracing
+      - /tools/wasm-build
       - /benchmarks/probe
       - /benchmarks/default-consumer
     schedule:

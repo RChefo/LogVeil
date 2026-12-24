@@ -8,6 +8,8 @@ Follow the [source build](README.md#build-the-workspace). Install optional test 
 
 ```sh
 cargo fmt --all --check
+cargo fmt --manifest-path tools/wasm-build/Cargo.toml --check
+cargo clippy --manifest-path tools/wasm-build/Cargo.toml --all-targets --locked -- -D warnings
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo build --locked --release -p logveil-cli

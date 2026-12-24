@@ -119,12 +119,11 @@ assert clean == {"status": 200, "password": "[REDACTED]"}
 
 ## Build the workspace
 
-Use a recent stable Rust toolchain with the platform linker, Node.js 22.13+ or 24 LTS and npm. Local verification used Rust 1.94.1 and Node 24.19.0. The CLI alone requires only Rust and native build tools.
+Use a recent stable Rust toolchain with the platform linker, Node.js 22.13+ or 24 LTS and npm. The WebAssembly build uses a locked local generator. The CLI alone requires only Rust and native build tools.
 
 ```sh
 cargo build --locked --release -p logveil-cli
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --locked --version 0.2.130 --root .local
 npm ci
 npm run build:sdk
 npm run build:wasm
@@ -134,9 +133,9 @@ npm run preview
 
 Open the loopback URL printed by Vite. Use `#/docs`, `#/benchmarks` or `#/playground`. Run `npm run dev` during development. Rebuild the SDK and WebAssembly after Rust changes. Run `node examples/node.mjs` or `cargo run -p logveil-core --example tracing` for terminal examples.
 
-![Live local playground](docs/phase4/screens/desktop-playground.png)
+![Live local playground](docs/phase6/screens/playground.png)
 
-[Homepage](docs/phase4/screens/desktop-home.png) · [Mobile output](docs/phase4/screens/mobile-playground-dark.png) · [Tablet](docs/phase4/screens/tablet-playground.png) · [Searchable docs](docs/phase4/screens/desktop-docs.png) · [Visual review](docs/phase4/gallery.html)
+[Homepage](docs/phase6/screens/desktop.png) · [Mobile output](docs/phase6/screens/mobile.png) · [Tablet docs](docs/phase6/screens/tablet.png) · [Measurements](docs/phase6/screens/measurements.png)
 
 ## Choose an integration
 
@@ -160,13 +159,15 @@ Start with [ten editable strict presets](presets/README.md) for APIs, identity, 
 
 [Configuration](crates/logveil-config) compiles TOML or JSON into an immutable [redactor](crates/logveil-core). Raw JSON takes a single validation and serialization pass. The value API returns a new tree. The optional [runtime](crates/logveil-runtime) adds concurrency without pulling Tokio into the CLI. [Architecture decisions](ARCHITECTURE.md).
 
-On Windows x64 the [RC4 core benchmark](benchmarks/phase5/throughput.csv) measured **1,340,490 flat and 544,134 nested records/s**. Each figure is a median of nine processes on one pinned Ryzen 7 5700X thread with one million synthetic records per process. The [file CLI](benchmarks/phase5/cli.jsonl) processed a median 1,081,000 records/s. Every output was checked outside the timed interval. The core medians were lower than the paired RC3 build. [Read the comparison and repeat measurements](docs/phase5/PERFORMANCE.md).
+On Windows x64 the [Rust 1.100.1 build](benchmarks/phase6/rust1100/rates.csv) measured **1,431,754 flat and 598,059 nested records/s** for RC4. Each figure is the median of twelve processes on one pinned Ryzen 7 5700X thread with one million synthetic records per process. The difference from RC3 was below 1% in this comparison. Earlier binaries still measured 2–5% slower on RC4. [See how the build path and compiler affected the comparison](docs/phase6/PERFORMANCE.md).
 
 ## Platform validation
 
-[![Stage native candidates](https://github.com/RChefo/LogVeil/actions/workflows/candidate.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/candidate.yml)
+[![Checks](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml)
 
-[All six RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These are temporary verification builds. No package is published.
+The badge shows the latest manual Checks run on main. For a complete result, open the run and confirm that all six native jobs, both container jobs, the browser suite and distribution verification passed at the same revision.
+
+[All six earlier RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These are temporary verification builds. No package is published.
 
 | Native runner | x64 | ARM64 |
 | --- | --- | --- |
@@ -174,7 +175,7 @@ On Windows x64 the [RC4 core benchmark](benchmarks/phase5/throughput.csv) measur
 | Linux | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368906979) | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907385) |
 | macOS | [Intel](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907411) | [Apple Silicon](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907343) |
 
-All six targets passed native integration checks across two runs. The [main matrix](https://github.com/RChefo/LogVeil/actions/runs/51564879464) shows a failure because GitHub could not assign its Apple Silicon runner. The same integration tests [passed on Apple Silicon with Xcode 27](https://github.com/RChefo/LogVeil/actions/runs/51573866460/job/159398919107). See the [verification record](docs/phase5/REVIEW.md) for individual job links, coverage and outstanding limits. The [release procedure](docs/release.md) covers package identifiers and approvals.
+The table links to the original RC4 archive tests. The consolidated workflow now targets the standard Xcode 27 image for Apple Silicon and checks the native architecture. [Earlier verification and capacity limits](docs/phase5/REVIEW.md) · [Dependency review](docs/phase6/DEPENDENCIES.md) · [Unsigned package checks and distribution gates](docs/phase6/DISTRIBUTION.md).
 
 ## Limits
 

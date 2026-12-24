@@ -11,6 +11,7 @@ examples = root / "examples/standalone"
 records = defaultdict(set)
 for folder in [
     root,
+    root / "tools/wasm-build",
     root / "benchmarks/probe",
     root / "benchmarks/default-consumer",
     examples / "rust",

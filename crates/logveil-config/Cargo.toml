@@ -1,5 +1,7 @@
 [package]
 name="logveil-config"
+repository.workspace = true
+description = "Validated JSON and TOML policy configuration for LogVeil"
 edition.workspace=true
 version.workspace=true
 rust-version.workspace=true

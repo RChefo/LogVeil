@@ -1,0 +1,211 @@
+# Inactive template. Activation and protected environments require separate approval.
+name: Distribute approved candidate
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful full Checks run ID on this tag
+        type: string
+        required: true
+      attempt:
+        description: Artifact attempt
+        type: string
+        required: true
+      manifest:
+        description: Independently approved SHA-256 of SHA256SUMS.txt
+        type: string
+        required: true
+      channel:
+        type: choice
+        required: true
+        options: [provenance, npm, pypi, crates, marketplace, ghcr, release]
+permissions:
+  contents: read
+  actions: read
+env:
+  RUN_ID: ${{ inputs.run }}
+  EXPECTED: ${{ inputs.manifest }}
+jobs:
+  authorize:
+    if: github.repository == 'RChefo/LogVeil' && github.ref_type == 'tag' && github.ref_protected
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require an exact source match and a successful workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT" |
+            jq -e '.head_sha == env.GITHUB_SHA and .head_repository.full_name == env.GITHUB_REPOSITORY and
+              .path == ".github/workflows/checks.yml" and .event == "workflow_dispatch" and
+              .head_branch == env.GITHUB_REF_NAME and .conclusion == "success"'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-preview-${{ inputs.attempt }}
+          path: payload
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          digest-mismatch: error
+      - name: Check the approved input and every file
+        run: |
+          python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$EXPECTED"
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - name: Require verified provenance before any distribution
+        if: inputs.channel != 'provenance'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify payload/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+            --source-digest "$GITHUB_SHA" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/distribute.yml"
+  provenance:
+    needs: authorize
+    if: inputs.channel == 'provenance'
+    environment: provenance
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-preview-${{ inputs.attempt }}
+          path: payload
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          digest-mismatch: error
+      - name: Check the approved input and every file
+        run: |
+          python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$EXPECTED"
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: payload/*
+          create-storage-record: false
+  registry:
+    needs: authorize
+    if: contains(fromJSON('["npm","pypi","crates","marketplace"]'), inputs.channel)
+    environment: ${{ inputs.channel }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-preview-${{ inputs.attempt }}
+          path: payload
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          digest-mismatch: error
+      - name: Check the approved input and every file
+        run: |
+          python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$EXPECTED"
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: inputs.channel == 'marketplace' || inputs.channel == 'npm'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: inputs.channel == 'npm'
+        run: |
+          for file in payload/*.tgz; do
+            tar -xOzf "$file" package/package.json | jq -e '.private != true'
+          done
+          for file in payload/*.tgz; do
+            npm publish "$file" --ignore-scripts --access public --tag next --provenance
+          done
+      - if: inputs.channel == 'pypi'
+        run: |
+          test -f packages/python/pyproject.toml
+          if grep -q 'Private :: Do Not Upload' packages/python/pyproject.toml; then exit 1; fi
+          mkdir dist
+          cp payload/*.whl dist/
+      - if: inputs.channel == 'pypi'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+      - if: inputs.channel == 'crates'
+        id: crates
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
+      - if: inputs.channel == 'crates'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token }}
+        run: cargo publish --locked -p logveil-core -p logveil-config -p logveil-runtime -p logveil-cli
+      - if: inputs.channel == 'marketplace'
+        run: |
+          unzip -p payload/*.vsix extension/package.json | jq -e '.version | test("^[0-9]+[.][0-9]+[.][0-9]+$")'
+          npm ci --ignore-scripts --prefix extensions/vscode
+          extensions/vscode/node_modules/.bin/vsce publish --oidc --pre-release --packagePath payload/*.vsix
+  containers:
+    needs: authorize
+    if: inputs.channel == 'ghcr'
+    environment: ghcr
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-preview-${{ inputs.attempt }}
+          path: payload
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          digest-mismatch: error
+      - name: Check the approved input and every file
+        run: |
+          python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$EXPECTED"
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/rchefo/logveil:${GITHUB_REF_NAME#v}"
+          for arch in amd64 arm64; do
+            docker load -i "payload/logveil-$arch.tar"
+            test "$(docker inspect -f '{{.Architecture}}' logveil:local)" = "$arch"
+            docker tag logveil:local "$image-$arch"
+            docker push "$image-$arch"
+          done
+          docker buildx imagetools create -t "$image" "$image-amd64" "$image-arm64"
+  release:
+    needs: authorize
+    if: inputs.channel == 'release'
+    environment: github-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-preview-${{ inputs.attempt }}
+          path: payload
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          digest-mismatch: error
+      - name: Check the approved input and every file
+        run: |
+          python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$EXPECTED"
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --notes-file CHANGELOG.md payload/*

@@ -1,10 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { notices } from './notices.mjs'
-import { existsSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { mkdirSync, copyFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const local = resolve('.local/bin/wasm-bindgen' + (process.platform === 'win32' ? '.exe' : ''))
-const bindgen = existsSync(local) ? local : 'wasm-bindgen'
 execFileSync(
   'cargo',
   ['build', '--locked', '--release', '-p', 'logveil-wasm', '--target', 'wasm32-unknown-unknown'],
@@ -15,8 +13,8 @@ const binary = join(
   'wasm32-unknown-unknown/release/logveil_wasm.wasm',
 )
 execFileSync(
-  bindgen,
-  ['--target', 'web', '--out-dir', 'apps/web/src/engine', '--out-name', 'logveil', binary],
+  'cargo',
+  ['run', '--locked', '--manifest-path', 'tools/wasm-build/Cargo.toml', '--', binary, 'apps/web/src/engine'],
   { stdio: 'inherit' },
 )
 

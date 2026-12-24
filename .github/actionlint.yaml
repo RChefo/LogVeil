@@ -1,0 +1,5 @@
+# GitHub lists xcode-27 as a standard hosted arm64 image. actionlint 1.7.12
+# uses this configuration key for every additional runner label.
+self-hosted-runner:
+  labels:
+    - xcode-27

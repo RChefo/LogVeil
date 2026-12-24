@@ -1,5 +1,7 @@
 [package]
 name="logveil-cli"
+repository.workspace = true
+description = "Redact sensitive fields in JSON and NDJSON from the command line"
 edition.workspace=true
 version.workspace=true
 rust-version.workspace=true
