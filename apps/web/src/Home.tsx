@@ -148,7 +148,11 @@ export function Home({ ready }: { ready: boolean }) {
         </div>
         <h2>Choose your runtime.</h2>
         <p>
-          Build from the RC4 source or use a matching, verified preview artifact.
+          Run these commands in the RC4 source tree, or{' '}
+          <a href="https://github.com/RChefo/LogVeil/blob/main/INSTALL.md" rel="noreferrer">
+            verify a prebuilt download
+          </a>
+          .
         </p>
         <SDK />
       </section>

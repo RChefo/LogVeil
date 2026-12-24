@@ -54,6 +54,7 @@ test('documentation links, jump targets, snippets and all SDK previews', async (
     }
     if (hash === '#/docs/integrations') {
       const commands = page.locator('article')
+      await expect(commands).toContainText('docker pull ghcr.io/rchefo/logveil:0.1.0-rc.4')
       await expect(commands).toContainText('docker load -i logveil-amd64.tar')
       await expect(commands).toContainText('code --install-extension ./logveil-0.1.0-rc.4.vsix')
     }
@@ -72,7 +73,17 @@ test('documentation links, jump targets, snippets and all SDK previews', async (
       expect(copied).toContain('[REDACTED]')
       expect(copied).not.toContain('DEMO_PASSWORD')
     }
-    for (const href of await page.locator('a').evaluateAll((nodes) => nodes.map((a) => a.hash))) {
+    const links = await page
+      .locator('a')
+      .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')))
+    const release = 'https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4'
+    const guide = 'https://github.com/RChefo/LogVeil/blob/main/INSTALL.md'
+    expect(links).toContain(release)
+    if (['#/home', '#/docs', '#/docs/start', '#/docs/sdk', '#/docs/integrations'].includes(hash)) {
+      expect(links).toContain(guide)
+    }
+    for (const href of links) {
+      if (href === release || href === guide) continue
       expect(
         targets.has(href) || /^#\/playground\/[^/]+\/(standard|strict)$/.test(href),
         href,

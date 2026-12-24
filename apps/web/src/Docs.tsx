@@ -18,7 +18,7 @@ const topics: Record<string, Topic> = {
     sections: [
       [
         'Install the CLI',
-        'Build the locked version for your machine. Registry names may belong to other projects.',
+        'Run from the root of the verified RC4 source. To skip the build, extract the CLI for your operating system and CPU. The Docker guide also covers the public Linux image.',
         'cargo install --locked --path crates/logveil-cli',
       ],
       [
@@ -100,7 +100,7 @@ const topics: Record<string, Topic> = {
   sdk: {
     title: 'SDK reference',
     intro:
-      'Compile a policy once and reuse it. Choose a local build and copy the example for your runtime. Use the raw JSON interfaces to check for duplicate keys before an object parser discards them.',
+      'Compile a policy once and reuse it. Choose a runtime for a source build or use the matching signed RC4 files. Use the raw JSON interfaces to check for duplicate keys before an object parser discards them.',
     sections: [
       [
         'Rust',
@@ -108,17 +108,17 @@ const topics: Record<string, Topic> = {
       ],
       [
         'Node.js and TypeScript',
-        'createRedactor returns a callable function with json, report, batchJson, batch and stream methods. Use for await to consume events with backpressure. Numbers in JS objects have JavaScript precision.',
+        'For the signed npm archive, install ./rchefo-logveil-0.1.0-rc.4.tgz with npm. createRedactor returns a callable function with json, report, batchJson, batch and stream methods. Use for await to consume events with backpressure. Numbers in JS objects have JavaScript precision.',
         'import { createRedactor } from "@rchefo/logveil"\nconst redact = createRedactor({ mode: "strict" })\nconst { output, stats } = redact.report(\'{"token":"DEMO"}\')',
       ],
       [
         'Python',
-        'Redactor defaults to strict. Use redact, redact_json, batch, batch_json, report, stream or ndjson. The logging helper accepts a structured event. A failed sink must drop it.',
+        'Install the matching logveil-sdk 0.1.0rc4 wheel in a virtual environment. Redactor defaults to strict. Use redact, redact_json, batch, batch_json, report, stream or ndjson. The logging helper accepts a structured event. A failed sink must drop it.',
         'from logveil_sdk import Redactor\n\nengine = Redactor(mode="strict")\nclean, counts = engine.report(\'{"token":"DEMO"}\')',
       ],
       [
         'WebAssembly',
-        'Initialize the module once. Construct Engine with a JSON configuration string. Read matched, changed and removed immediately after redact. Call free when done.',
+        'For the signed npm archive, install ./rchefo-logveil-wasm-0.1.0-rc.4.tgz with npm. Initialize the module once. Construct Engine with a JSON configuration string. Read matched, changed and removed immediately after redact. Call free when done.',
       ],
     ],
   },
@@ -176,6 +176,11 @@ const topics: Record<string, Topic> = {
       ],
       [
         'Docker',
+        'Pull the public GHCR preview for Linux x64 or ARM64. Pass NDJSON on stdin. The container runs as a non-root user with a read-only filesystem and no network in this example.',
+        'docker pull ghcr.io/rchefo/logveil:0.1.0-rc.4\ndocker run --rm -i --network none --read-only --cap-drop ALL ghcr.io/rchefo/logveil:0.1.0-rc.4 redact --profile strict',
+      ],
+      [
+        'Offline image',
         'Verify the Linux amd64 release archive before loading it. On ARM64 use logveil-arm64.tar. Supply NDJSON on stdin. Use --config /presets/rest-api.json to apply a bundled preset.',
         'docker load -i logveil-amd64.tar\ndocker run --rm -i --network none --read-only --cap-drop ALL logveil:local redact --profile strict',
       ],
@@ -295,6 +300,17 @@ export function Docs({ page }: { page: string }) {
           ))}
         </select>
         <p>{topic.intro}</p>
+        {['start', 'sdk', 'integrations'].includes(id) && (
+          <p>
+            <a href="https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4" rel="noreferrer">
+              RC4 downloads
+            </a>
+            {' · '}
+            <a href="https://github.com/RChefo/LogVeil/blob/main/INSTALL.md" rel="noreferrer">
+              Installation and signature checks
+            </a>
+          </p>
+        )}
         {id === 'sdk' && <SDK />}
         {topic.sections.map(([title, body, example], i) => (
           <section key={title}>

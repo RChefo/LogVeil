@@ -70,7 +70,13 @@ function App() {
           ))}
         </nav>
         <div className="right">
-          <span className="version">v0.1.0-rc.4</span>
+          <a
+            className="version"
+            href="https://github.com/RChefo/LogVeil/releases/tag/v0.1.0-rc.4"
+            rel="noreferrer"
+          >
+            v0.1.0-rc.4
+          </a>
           <button className="icon" aria-label="Switch theme" onClick={() => setDark(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>

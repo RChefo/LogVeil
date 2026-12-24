@@ -311,7 +311,8 @@ export function Playground({
       </section>
       <p className="hint">
         64 KiB preview limit. Unknown fields and free text can contain sensitive data.{' '}
-        <a href="#/docs/rules">Read the matching rules</a>.
+        <a href="#/docs/rules">Read the matching rules</a> or{' '}
+        <a href="#/docs/sdk">use the RC4 SDKs</a>.
       </p>
     </main>
   )
