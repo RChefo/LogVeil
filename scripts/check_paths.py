@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 LOCAL = re.compile(
     rb"(?:[a-z]:[\\/]+(?:users|tools[\\/]+logveil)(?:[\\/]+)|"
     rb"/mnt/[a-z]/tools/logveil/|/(?:home|users)/[^/\s]+/\.cargo/|"
+    rb"/(?:home|users)/runner/work/|[a-z]:[\\/]+a[\\/]+logveil[\\/]+|"
     rb"path\+file://[^\s\"]+/crates/)",
     re.IGNORECASE,
 )

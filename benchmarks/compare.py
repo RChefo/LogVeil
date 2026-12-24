@@ -16,9 +16,10 @@ parser.add_argument("--runs", type=int, default=9)
 phases = parser.add_mutually_exclusive_group()
 phases.add_argument("--phase3", action="store_true")
 phases.add_argument("--phase4", action="store_true")
+phases.add_argument("--phase5", action="store_true")
 parser.add_argument("--folder", type=Path)
 args = parser.parse_args()
-phase = "phase4" if args.phase4 else "phase3" if args.phase3 else "phase2"
+phase = next((p for p in ("phase5", "phase4", "phase3") if getattr(args, p)), "phase2")
 out = args.folder or Path("benchmarks") / phase
 out.mkdir(exist_ok=True)
 exe = "logveil-probe" + (".exe" if os.name == "nt" else "")

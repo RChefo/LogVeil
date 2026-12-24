@@ -78,9 +78,9 @@ jobs:
         id: redact
         with:
           input: examples/events.ndjson
-          output: clean.ndjson
+          output: target/clean.ndjson
           config: examples/logveil.json
-      - run: python -c "from pathlib import Path; s=Path('clean.ndjson').read_text(encoding='utf-8'); assert '[REDACTED]' in s and 'DEMO_' not in s"
+      - run: python -c "from pathlib import Path; s=Path('target/clean.ndjson').read_text(encoding='utf-8'); assert '[REDACTED]' in s and 'DEMO_' not in s"
       - run: npm ci --prefix examples/integrations
       - run: npm test --prefix examples/integrations
       - run: python -m pip install mypy pyyaml "opentelemetry-sdk>=1.46,<2"

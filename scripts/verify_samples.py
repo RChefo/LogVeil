@@ -38,7 +38,8 @@ for name in ("rust", "tracing"):
 
 # Copy only SDK distribution files. No ancestor workspace or root node_modules.
 with TemporaryDirectory(prefix="local-consumers-") as work:
-    tmp = Path(work)
+    # Temporary roots may be junctions on Windows or /var aliases on macOS.
+    tmp = Path(work).resolve(strict=True)
     sdk = tmp / "packages/typescript"
     shutil.copytree(base / "packages/typescript/dist", sdk / "dist")
     shutil.copy(base / "packages/typescript/package.json", sdk)
@@ -58,7 +59,7 @@ with TemporaryDirectory(prefix="local-consumers-") as work:
         lock = json.loads((app / "package-lock.json").read_text())["packages"][
             "node_modules/@rchefo/logveil"
         ]
-        if not lock.get("link") or (app / lock["resolved"]).resolve() != sdk:
+        if not lock.get("link") or not (app / lock["resolved"]).samefile(sdk):
             raise RuntimeError("Expected a local SDK")
         run(
             app,

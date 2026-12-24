@@ -48,6 +48,7 @@ for path in [
     *(root / "benchmarks").glob("*.jsonl"),
     *(root / "benchmarks/phase2").glob("*.jsonl"),
     *(root / "benchmarks/phase4").rglob("*.jsonl"),
+    *(root / "benchmarks/phase5").rglob("*.jsonl"),
     *(root / "docs/phase4").glob("*.jsonl"),
     *(root / "benchmarks/phase3").rglob("*.jsonl"),
     *(root / "docs/phase2").glob("checks-*.jsonl"),

@@ -14,11 +14,15 @@ parser.add_argument("before", type=Path)
 parser.add_argument("after", type=Path)
 parser.add_argument("--variant", type=Path)
 parser.add_argument("--label", default="buffer16")
-parser.add_argument("--phase4", action="store_true")
+phases = parser.add_mutually_exclusive_group()
+phases.add_argument("--phase4", action="store_true")
+phases.add_argument("--phase5", action="store_true")
 args = parser.parse_args()
 programs = {"phase2": args.before.resolve(), "rc2": args.after.resolve()}
 if args.phase4:
     programs = {"rc2": args.before.resolve(), "rc3": args.after.resolve()}
+if args.phase5:
+    programs = {"rc3": args.before.resolve(), "rc4": args.after.resolve()}
 if args.variant:
     programs[args.label] = args.variant.resolve()
 proc = psutil.Process()

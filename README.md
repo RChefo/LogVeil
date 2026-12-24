@@ -13,14 +13,14 @@
 With stable Rust and the native toolchain installed, run from the repository root.
 
 ```sh
-cargo run --locked -p logveil-cli -- redact examples/events.ndjson --config examples/logveil.json --stats
-cargo install --locked --path crates/logveil-cli
-logveil init
-logveil validate-config
-logveil redact examples/events.ndjson --config examples/logveil.toml --output clean.ndjson
+cd crates/logveil-cli
+cargo install --locked --path .
+cd ../../examples
+logveil redact -c logveil.toml events.ndjson
+cd ..
 ```
 
-Init creates a strict starter policy. Redact uses standard mode unless you explicitly select a file or profile. Output paths must be new. Omit the file name to stream stdin. Use `--format json` for multiline stdin. Statistics and errors go to stderr.
+The example uses strict mode and removes `env.DEMO_SECRET` by an explicit rule. Without `-c` the CLI defaults to standard mode. For a new policy, run `logveil init` and `logveil validate-config` in the project root. Apply it with `logveil redact -c logveil.toml` and stream NDJSON through stdin. Use `--format json` for a multiline document, `--output clean.ndjson` for a new file and `--stats` for counts on stderr.
 
 ### Before
 
@@ -143,7 +143,7 @@ Open the loopback URL printed by Vite. Use `#/docs`, `#/benchmarks` or `#/playgr
 | Surface | Engine connection | Best fit |
 | --- | --- | --- |
 | [Rust](docs/api.md) | In process, compiled policy | Typed events, raw JSON, buffer reuse |
-| [Async Rust](docs/runtime.md) | Tokio worker pool | Ordered batches, live updates, graceful drain |
+| [Async Rust](docs/runtime.md) | Fixed workers with Tokio backpressure | Ordered batches, live updates, graceful drain |
 | CLI | Bounded reader and writer | Files, pipes and NDJSON |
 | [Node and TypeScript](packages/typescript) | N-API | Objects, raw JSON, async iterables |
 | [Python](docs/python.md) | PyO3 | Batch processing and logging |

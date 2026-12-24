@@ -17,7 +17,7 @@ parser.add_argument(
 )
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-audit = root / "docs/phase4"
+audit = root / "target/audit"
 components = {}
 notices = []
 

@@ -147,6 +147,8 @@ def main():
     }
     if os.getenv("GITHUB_ACTIONS") and evidence["source"] != os.getenv("GITHUB_SHA"):
         raise ValueError("Unexpected workflow revision")
+    if os.getenv("LOGVEIL_REQUIRE_CLEAN") == "1" and evidence["modified"]:
+        raise ValueError("Candidate inputs differ from the checked-out revision")
     write("build.json", evidence)
     (out / "SHA256SUMS").write_text(
         f"{digest}  {archive.name}\n{sbom}  native.cdx.json\n"

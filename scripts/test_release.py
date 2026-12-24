@@ -23,6 +23,14 @@ class DistributionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_paths.check(name, b"synthetic")
 
+    def test_hosted_build_paths(self):
+        for root in ("/Users/runner", "/home/runner", "D:" + "/a/LogVeil"):
+            path = root + "/work/LogVeil/target/release/liblogveil_node.dylib"
+            for encoding in ("utf-8", "utf-16le"):
+                with self.assertRaisesRegex(ValueError, "Machine-specific"):
+                    check_paths.check("logveil.node", path.encode(encoding))
+        check_paths.check("logveil.node", b"@rpath/logveil.node")
+
     def test_wheel_refs_and_record(self):
         with tempfile.TemporaryDirectory() as folder:
             original = Path(folder, "local.whl")

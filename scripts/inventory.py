@@ -12,6 +12,7 @@ records = defaultdict(set)
 for folder in [
     root,
     root / "benchmarks/probe",
+    root / "benchmarks/default-consumer",
     examples / "rust",
     examples / "tracing",
 ]:
@@ -47,9 +48,9 @@ for path in [
         records[("npm", dep, pkg["version"], pkg.get("license") or "REVIEW")].add(
             path.parent.relative_to(root).as_posix()
         )
-with (root / "docs/phase4/dependencies.csv").open(
-    "w", encoding="utf8", newline=""
-) as fp:
+audit = root / "target/audit"
+audit.mkdir(parents=True, exist_ok=True)
+with (audit / "dependencies.csv").open("w", encoding="utf8", newline="") as fp:
     out = csv.writer(fp)
     out.writerow(["ecosystem", "name", "version", "declared_license", "manifests"])
     for key, contexts in sorted(records.items()):
