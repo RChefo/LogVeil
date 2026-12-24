@@ -29,7 +29,8 @@ def main():
     osname = {"ubuntu": "Linux", "macos": "Darwin", "windows": "Windows"}[
         label.split("-")[0]
     ]
-    expected = "ARM64" if label.endswith("-arm") or label == "macos-15" else "X64"
+    arm = label.endswith("-arm") or label in ("macos-15", "macos-26")
+    expected = "ARM64" if arm else "X64"
     host = re.search(r"host: (\S+)", output("rustc", "-vV"))[1]
     runtimes = {
         "runner": os.environ["RUNNER_ARCH"],

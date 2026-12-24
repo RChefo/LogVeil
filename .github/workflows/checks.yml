@@ -6,7 +6,7 @@ on:
         description: Run the full suite, all native jobs or one native environment
         type: choice
         default: all
-        options: [all, native, windows-2025, ubuntu-24.04, macos-15, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
+        options: [all, native, windows-2025, ubuntu-24.04, macos-15, macos-26, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
 concurrency:
   group: checks-${{ github.ref }}-${{ inputs.target }}
   cancel-in-progress: false
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: ${{ matrix.os == 'windows-11-arm' && 'microsoft' || 'temurin' }}
-          architecture: ${{ (endsWith(matrix.os, '-arm') || matrix.os == 'macos-15') && 'aarch64' || 'x64' }}
+          architecture: ${{ (endsWith(matrix.os, '-arm') || matrix.os == 'macos-15' || matrix.os == 'macos-26') && 'aarch64' || 'x64' }}
           java-version: '21'
       - name: Resolve the installed Apple SDK
         if: runner.os == 'macOS'
