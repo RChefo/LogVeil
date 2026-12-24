@@ -2,7 +2,7 @@
 
 ## 0.1.0-rc.4
 
-The [default consumer review](docs/phase5/REVIEW.md) compares thread growth under simultaneous ordered batches and streaming. The supervisor stopped RC3 at 136 process threads. The revised processor ran for 600 seconds and peaked at 24 process threads. This is a resource-bound test. Use the equivalent CLI or batch datasets below for performance comparisons.
+The [default consumer review](docs/phase5/REVIEW.md) compares thread growth under simultaneous ordered batches and streaming. The supervisor stopped RC3 at 136 process threads. The revised processor ran for 600 seconds and peaked at 24 process threads. This is a resource-bound test. For paired CLI, core, asynchronous, Node, Python and WebAssembly results see [the RC4 measurements](docs/phase5/PERFORMANCE.md).
 
 ## Local 0.1.0-rc.3
 

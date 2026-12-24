@@ -5,6 +5,8 @@
 - Bound worker threads inside the async processor, including policy reads. Keep admission cancellable and share capacity across clones.
 - Exercise an independent default Tokio consumer, concurrent policy changes, cancellation and draining after closure.
 - Add architecture checks, Windows process timing, isolated clipboard verification and unsigned native candidate inventory checks. Use manual dispatch for hosted validation.
+- Support the Rust 1.100 atomic API change while keeping Rust 1.88 compatibility. Validate SDK installations through filesystem aliases.
+- Remove hosted build directories from macOS library identifiers. Check unsigned candidates for checkout paths and require a clean source tree for the candidate workflow.
 
 ## 0.1.0-rc.3 · Private release candidate
 

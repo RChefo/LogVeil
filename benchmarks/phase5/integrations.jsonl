@@ -1,0 +1,3 @@
+{"label": "otel-filter-and-check", "records": 12800, "elapsed_ns": [143902400, 142490800, 141994600, 145822100, 141578800], "median_records_s": 89830}
+{"label": "python-native-batch-and-check", "records": 12800, "elapsed_ns": [13813500, 13103700, 12841500, 12825300, 12861800], "median_records_s": 995195}
+{"label": "action-launch-file-and-check", "records": 10000, "elapsed_ns": [136999200, 149231600, 142610200, 144781700, 142460700], "median_records_s": 70121}

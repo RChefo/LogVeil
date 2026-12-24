@@ -1,0 +1,139 @@
+{
+  "source": "32bb4228a5028751c8e013f446ae8eead41ef62c",
+  "run": 51564890341,
+  "signed": false,
+  "packages": [
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368906979",
+      "platform": {
+        "label": "ubuntu-24.04",
+        "system": "Linux",
+        "target": "x86_64-unknown-linux-gnu",
+        "architectures": {
+          "runner": "X64",
+          "python": "x86_64",
+          "rust": "x86_64",
+          "node": "x64"
+        },
+        "os_release": "7.0.0-1020-azure"
+      },
+      "filename": "logveil-0.1.0-rc.4-linux-x64.tar.gz",
+      "sha256": "72a0c30058ade709af9e6ab505d8c53914cf17361161b9d8bfb73f20b7041037",
+      "sbom_sha256": "0433bfe4ab3a6ec08b26f125dbb36d7f05e81cdfdd0cf09ced84b7f2085e7887",
+      "runtime_components": 63,
+      "node": "v24.22.3",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "ELF"
+    },
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907343",
+      "platform": {
+        "label": "macos-15",
+        "system": "Darwin",
+        "target": "aarch64-apple-darwin",
+        "architectures": {
+          "runner": "ARM64",
+          "python": "arm64",
+          "rust": "aarch64",
+          "node": "arm64"
+        },
+        "os_release": "24.6.0"
+      },
+      "filename": "logveil-0.1.0-rc.4-darwin-arm64.tar.gz",
+      "sha256": "4b9733fdce10153239d2d7db1c679f1e28ebd7d148ee12daec6c803fe798a39a",
+      "sbom_sha256": "0433bfe4ab3a6ec08b26f125dbb36d7f05e81cdfdd0cf09ced84b7f2085e7887",
+      "runtime_components": 63,
+      "node": "v24.24.0",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "Mach-O"
+    },
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907385",
+      "platform": {
+        "label": "ubuntu-24.04-arm",
+        "system": "Linux",
+        "target": "aarch64-unknown-linux-gnu",
+        "architectures": {
+          "runner": "ARM64",
+          "python": "aarch64",
+          "rust": "aarch64",
+          "node": "arm64"
+        },
+        "os_release": "7.0.0-1020-azure"
+      },
+      "filename": "logveil-0.1.0-rc.4-linux-arm64.tar.gz",
+      "sha256": "9b54804a3bb886abee7be46ce0b3ff92158600413b29e5e884f8bc1bba7fa16e",
+      "sbom_sha256": "0433bfe4ab3a6ec08b26f125dbb36d7f05e81cdfdd0cf09ced84b7f2085e7887",
+      "runtime_components": 63,
+      "node": "v24.24.0",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "ELF"
+    },
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907411",
+      "platform": {
+        "label": "macos-15-intel",
+        "system": "Darwin",
+        "target": "x86_64-apple-darwin",
+        "architectures": {
+          "runner": "X64",
+          "python": "x86_64",
+          "rust": "x86_64",
+          "node": "x64"
+        },
+        "os_release": "24.6.0"
+      },
+      "filename": "logveil-0.1.0-rc.4-darwin-x64.tar.gz",
+      "sha256": "d1d18c20321a85548fd680439db2d9071ce72094bac826d2489803ea3da78c3a",
+      "sbom_sha256": "0433bfe4ab3a6ec08b26f125dbb36d7f05e81cdfdd0cf09ced84b7f2085e7887",
+      "runtime_components": 63,
+      "node": "v24.24.0",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "Mach-O"
+    },
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907465",
+      "platform": {
+        "label": "windows-11-arm",
+        "system": "Windows",
+        "target": "aarch64-pc-windows-msvc",
+        "architectures": {
+          "runner": "ARM64",
+          "python": "ARM64",
+          "rust": "aarch64",
+          "node": "arm64"
+        },
+        "os_release": "11"
+      },
+      "filename": "logveil-0.1.0-rc.4-win32-arm64.tar.gz",
+      "sha256": "9457560296603734995a5ab0963342894d5f891832c5546da15689cf970861ae",
+      "sbom_sha256": "313b7ac7e534bd868b54a017063f360efeb9b57700315bc2ee552ac9a928c8cf",
+      "runtime_components": 66,
+      "node": "v24.24.0",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "PE"
+    },
+    {
+      "job": "https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907592",
+      "platform": {
+        "label": "windows-2025",
+        "system": "Windows",
+        "target": "x86_64-pc-windows-msvc",
+        "architectures": {
+          "runner": "X64",
+          "python": "AMD64",
+          "rust": "x86_64",
+          "node": "x64"
+        },
+        "os_release": "2025Server"
+      },
+      "filename": "logveil-0.1.0-rc.4-win32-x64.tar.gz",
+      "sha256": "5de8801e0fd9b487fabcfdede4605dd0bef702d7759a3f1d2250d802c3ef0c85",
+      "sbom_sha256": "313b7ac7e534bd868b54a017063f360efeb9b57700315bc2ee552ac9a928c8cf",
+      "runtime_components": 66,
+      "node": "v24.24.0",
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "format": "PE"
+    }
+  ]
+}

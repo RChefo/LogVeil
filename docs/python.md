@@ -1,16 +1,16 @@
 # Native Python SDK
 
-Local evaluation only. Do not install a similarly named package from a public registry. Use a trusted copy of this repository. The distribution metadata is `logveil-sdk 0.1.0rc4` for private wheel testing. This local release candidate has no public download.
+Local evaluation only. Do not install a similarly named package from a public registry. Use a trusted copy of this repository. The distribution metadata is `logveil-sdk 0.1.0rc4` for private wheel testing. There is no official registry distribution.
 
 ## Build and install
 
-Use a regular CPython interpreter, Rust with a native linker and pip. The wheel targets the CPython 3.10+ stable ABI. Local runtime verification used CPython 3.14.3 on Windows x64 and CPython 3.13 on Linux x64 under WSL and Linux ARM64 under QEMU. Run from the repository root.
+Use a regular CPython interpreter, Rust with a native linker and pip. The wheel targets the CPython 3.10+ stable ABI. Local runtime verification used CPython 3.14.3 on Windows x64 and CPython 3.13 on Linux x64 under WSL and Linux ARM64 under QEMU. See the [hosted verification record](phase5/REVIEW.md) for native runner results. Run from the repository root.
 
 ```sh
 python -m venv .venv
 ```
 
-Activate with `.venv\Scripts\Activate.ps1` on PowerShell or `. .venv/bin/activate` on POSIX. From an activated environment run the following. The first command can fetch the maturin build backend and Rust dependencies. Installation uses only the resulting wheel. Use a fresh target/wheels directory per build platform.
+Activate with `.venv\Scripts\Activate.ps1` on PowerShell or `. .venv/bin/activate` on POSIX. From an activated environment run the following. Building can fetch the maturin build backend and Rust dependencies. Installation uses only the resulting wheel. Use a fresh target/wheels directory per build platform. These commands produce a development wheel. Keep it local because native debug strings and Cargo metadata can contain build paths. For archive validation, follow the [release checks](release.md) including path remapping, target-specific notices and `scripts/prepare_wheel.py`.
 
 ```sh
 python -m pip wheel ./packages/python --wheel-dir target/wheels --no-deps

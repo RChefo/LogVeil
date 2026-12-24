@@ -160,21 +160,21 @@ Start with [ten editable strict presets](presets/README.md) for APIs, identity, 
 
 [Configuration](crates/logveil-config) compiles TOML or JSON into an immutable [redactor](crates/logveil-core). Raw JSON takes a single validation and serialization pass. The value API returns a new tree. The optional [runtime](crates/logveil-runtime) adds concurrency without pulling Tokio into the CLI. [Architecture decisions](ARCHITECTURE.md).
 
-On Windows x64, the [RC3 repeat](benchmarks/phase4/repeat/throughput.csv) measured **1,270,724 flat and 543,585 nested records/s**. These are medians of nine processes per input shape on one pinned Ryzen 7 5700X thread, with one million records per process. With file I/O and validation of every output record, the [CLI experiment](benchmarks/phase4/cli.jsonl) measured 1,065,840 records/s. Validation ran outside the timed interval. Host load varied. [Review the spread and latency data](docs/phase4/PERFORMANCE.md) before applying these figures to your workload.
+On Windows x64 the [RC4 core benchmark](benchmarks/phase5/throughput.csv) measured **1,340,490 flat and 544,134 nested records/s**. Each figure is a median of nine processes on one pinned Ryzen 7 5700X thread with one million synthetic records per process. The [file CLI](benchmarks/phase5/cli.jsonl) processed a median 1,081,000 records/s. Every output was checked outside the timed interval. The core medians were lower than the paired RC3 build. [Read the comparison and repeat measurements](docs/phase5/PERFORMANCE.md).
 
 ## Platform validation
 
-The table summarizes the [RC3 platform evidence](docs/phase4/REPORT.md). Follow the [RC4 verification log](docs/phase5/REVIEW.md) for current runs. Cross-builds and emulation do not establish native support.
+[![Stage native candidates](https://github.com/RChefo/LogVeil/actions/workflows/candidate.yml/badge.svg?branch=main)](https://github.com/RChefo/LogVeil/actions/workflows/candidate.yml)
 
-| Target | Evidence | Candidate binaries |
+[All six RC4 CLI and Node packages](https://github.com/RChefo/LogVeil/actions/runs/51564890341) ran from fresh archives on standard GitHub-hosted runners. The [archive inventory](docs/phase5/native.json) records native targets, toolchains and unsigned digests. These are temporary verification builds. No package is published.
+
+| Native runner | x64 | ARM64 |
 | --- | --- | --- |
-| Windows x64 | Native tests | CLI, Node and CPython |
-| Linux x64 | WSL, native CPU | CLI, Node, CPython and Docker |
-| Linux ARM64 | QEMU user mode | Evaluation builds for CLI, Node, CPython and Docker |
-| Windows ARM64 | CLI cross-build and target checks | Withheld pending execution |
-| macOS Intel and Apple Silicon | CLI cross-builds with an SDK warning | Withheld pending execution |
+| Windows | [Server 2025](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907592) | [Windows 11](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907465) |
+| Linux | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368906979) | [Ubuntu 24.04](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907385) |
+| macOS | [Intel](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907411) | [Apple Silicon](https://github.com/RChefo/LogVeil/actions/runs/51564890341/job/159368907343) |
 
-See the [default consumer review](docs/phase5/REVIEW.md), [RC3 baseline](docs/phase4/REPORT.md) and [workflow history](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml). The [release procedure](docs/release.md) covers unpublished identifiers and approvals. The [roadmap](ROADMAP.md) tracks platform testing and signing.
+All six targets passed native integration checks across two runs. The [main matrix](https://github.com/RChefo/LogVeil/actions/runs/51564879464) shows a failure because GitHub could not assign its Apple Silicon runner. The same integration tests [passed on Apple Silicon with Xcode 27](https://github.com/RChefo/LogVeil/actions/runs/51573866460/job/159398919107). See the [verification record](docs/phase5/REVIEW.md) for individual job links, coverage and outstanding limits. The [release procedure](docs/release.md) covers package identifiers and approvals.
 
 ## Limits
 
