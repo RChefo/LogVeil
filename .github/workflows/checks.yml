@@ -1,14 +1,25 @@
 name: Checks
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Run the full suite or a specific native environment
+        type: choice
+        default: all
+        options: [all, windows-2025, ubuntu-24.04, macos-15, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
+concurrency:
+  group: checks-${{ github.ref }}-${{ inputs.target }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   native:
+    timeout-minutes: 35
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-15]
+        os: ${{ fromJSON(inputs.target == 'all' && '["windows-2025","ubuntu-24.04","macos-15","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -16,6 +27,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
+          package-manager-cache: false
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -27,7 +39,8 @@ jobs:
           cache: false
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          distribution: temurin
+          distribution: ${{ matrix.os == 'windows-11-arm' && 'microsoft' || 'temurin' }}
+          architecture: ${{ (endsWith(matrix.os, '-arm') || matrix.os == 'macos-15') && 'aarch64' || 'x64' }}
           java-version: '21'
       - name: Resolve the installed Apple SDK
         if: runner.os == 'macOS'
@@ -35,6 +48,11 @@ jobs:
           sdk=$(xcrun --sdk macosx --show-sdk-path)
           test -d "$sdk"
           echo "SDKROOT=$sdk" >> "$GITHUB_ENV"
+      - name: Verify native toolchains
+        env:
+          EXPECTED_RUNNER: ${{ matrix.os }}
+          CHECK_CLIENT_ARCH: '1'
+        run: python scripts/ci_platform.py
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
@@ -46,6 +64,10 @@ jobs:
       - run: python scripts/check_clients.py
       - run: python -m pip install psutil
       - run: python scripts/check_lifecycle.py
+      - if: runner.os == 'Windows'
+        run: python scripts/windows_startup.py
+      - name: Exercise the independent consumer with default Tokio settings
+        run: cargo run --locked --release --manifest-path benchmarks/default-consumer/Cargo.toml -- 30
       - run: rustup target add wasm32-unknown-unknown
       - run: cargo install wasm-bindgen-cli --locked --version 0.2.130
       - run: npm run build:wasm
@@ -62,7 +84,10 @@ jobs:
       - run: npm ci --prefix examples/integrations
       - run: npm test --prefix examples/integrations
       - run: python -m pip install mypy pyyaml "opentelemetry-sdk>=1.46,<2"
-      - run: python -m pip wheel ./packages/python --no-deps --wheel-dir target/wheels
+      - run: node scripts/notices.mjs --python
+      - run: python -m pip wheel ./packages/python --no-deps --wheel-dir target/raw-wheels
+      - run: python scripts/prepare_wheel.py target/raw-wheels target/wheels
+      - run: python scripts/test_release.py
       - run: python -c "from pathlib import Path; import subprocess,sys; wheel, = Path('target/wheels').glob('logveil_sdk-*.whl'); subprocess.run([sys.executable,'-m','pip','install','--no-index',wheel],check=True)"
       - run: python -m unittest discover -s packages/python
       - run: python -m unittest discover -s integrations/opentelemetry
@@ -70,8 +95,19 @@ jobs:
       - run: python scripts/verify_samples.py
       - run: python scripts/verify_snippets.py
       - run: python scripts/check_docs.py
+      - run: node scripts/stage.mjs
+      - run: python scripts/candidate.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: verification-${{ matrix.os }}-${{ github.run_attempt }}
+          path: target/validation/
+          retention-days: 1
+          if-no-files-found: warn
   browser:
-    runs-on: ubuntu-latest
+    if: inputs.target == 'all' || inputs.target == 'ubuntu-24.04'
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -89,27 +125,42 @@ jobs:
       - run: npm run test:wasm
       - run: npm ci --prefix extensions/vscode
       - run: npm run package --prefix extensions/vscode
+      - name: Test the installed VSIX on a disposable X server
+        env:
+          LOGVEIL_PRIVATE_DESKTOP: '1'
+        run: |
+          set -eu
+          export CODE_ROOT="$RUNNER_TEMP/code"
+          mkdir "$CODE_ROOT"
+          curl --fail --location --retry 3 https://update.code.visualstudio.com/1.151.1/linux-x64/stable -o "$RUNNER_TEMP/editor.tar.gz"
+          tar -xzf "$RUNNER_TEMP/editor.tar.gz" --strip-components=1 -C "$CODE_ROOT"
+          xvfb-run -a sh scripts/test-editor-linux.sh
       - run: npm run lint
       - run: npm run build:web
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:web
   container:
+    if: inputs.target == 'all' || startsWith(inputs.target, 'ubuntu-')
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, arch: amd64, target: x86_64-unknown-linux-musl}
-          - {os: ubuntu-24.04-arm, arch: arm64, target: aarch64-unknown-linux-musl}
+        os: ${{ fromJSON(inputs.target == 'all' && '["ubuntu-24.04","ubuntu-24.04-arm"]' || format('["{0}"]', inputs.target)) }}
     runs-on: ${{ matrix.os }}
     env:
+      TARGET: ${{ matrix.os == 'ubuntu-24.04' && 'x86_64-unknown-linux-musl' || 'aarch64-unknown-linux-musl' }}
+      ARCH: ${{ matrix.os == 'ubuntu-24.04' && 'amd64' || 'arm64' }}
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: rustup target add ${{ matrix.target }}
-      - run: cargo build --release --locked -p logveil-cli --target ${{ matrix.target }}
-      - run: python3 integrations/docker/prepare.py --arch ${{ matrix.arch }}
-      - run: docker build -t logveil:local --build-arg TARGETARCH=${{ matrix.arch }} target/docker-context
+      - run: rustup target add ${{ env.TARGET }}
+      - run: |
+          test "$(docker info -f '{{.Architecture}}')" = "$(uname -m)"
+          test "${TARGET%%-*}" = "$(uname -m)"
+      - run: cargo build --release --locked -p logveil-cli --target ${{ env.TARGET }}
+      - run: python3 integrations/docker/prepare.py --arch ${{ env.ARCH }}
+      - run: docker build -t logveil:local --build-arg TARGETARCH=${{ env.ARCH }} target/docker-context
       - run: python3 integrations/docker/test.py

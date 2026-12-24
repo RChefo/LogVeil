@@ -46,7 +46,7 @@ section div{display:grid;grid-template-columns:1.78fr 1fr .5fr;gap:14px}
 section a{font:13px monospace;text-decoration:none;display:block;text-transform:uppercase}
 img{display:block;margin-top:10px;width:100%;box-shadow:0 1px 6px #1f452a16;border-radius:4px}
 @media(max-width:680px){section div{display:block}section a{margin-bottom:20px}h1{font-size:36px}}
-</style><body><h1>LogVeil / Browser review</h1><p>Local 0.1.0-rc.3 production build in Chrome. Select a capture for full resolution. All examples are synthetic.</p><nav>"""
+</style><body><h1>LogVeil / Browser review</h1><p>Local 0.1.0-rc.4 production build in Chrome. Select a capture for full resolution. All examples are synthetic.</p><nav>"""
     + " ".join(links)
     + "</nav>"
     + "".join(sections)

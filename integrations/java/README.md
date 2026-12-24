@@ -6,10 +6,10 @@ Run the following from the directory containing the parent POM. The client only 
 
 ```sh
 mvn -B -ntp verify
-java -cp client/target/logveil-client-0.1.0-rc.3.jar Example.java
+java -cp client/target/logveil-client-0.1.0-rc.4.jar Example.java
 ```
 
-Run `mvn install` here to install the reactor into a local Maven repository. Use group `io.github.rchefo` and version `0.1.0-rc.3`. Choose `logveil-client` or `logveil-spring-boot`. The local release archive also includes both prebuilt JARs under `lib/`. Run `java -cp lib/logveil-client-0.1.0-rc.3.jar Example.java` there. Spring dependencies must be resolved separately.
+Run `mvn install` here to install the reactor into a local Maven repository. Use group `io.github.rchefo` and version `0.1.0-rc.4`. Choose `logveil-client` or `logveil-spring-boot`. The local release archive also includes both prebuilt JARs under `lib/`. Run `java -cp lib/logveil-client-0.1.0-rc.4.jar Example.java` there. Spring dependencies must be resolved separately.
 
 ## Java
 

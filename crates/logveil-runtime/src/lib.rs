@@ -16,9 +16,10 @@ use std::{
 };
 use tokio::{
     io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt},
-    sync::{Semaphore, watch},
-    task::{JoinHandle, spawn_blocking},
+    sync::{oneshot, watch},
 };
+
+mod pool;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
@@ -72,7 +73,7 @@ struct State {
 pub struct Processor {
     state: Arc<RwLock<State>>,
     opts: Options,
-    permits: Arc<Semaphore>,
+    pool: Arc<pool::Pool>,
 }
 #[derive(Default, Clone, Copy, Debug)]
 pub struct ReloadStats {
@@ -86,7 +87,7 @@ pub struct StreamStats {
     pub stopped: bool,
 }
 
-type Pending = JoinHandle<Result<(String, ProcessingStats, u64)>>;
+type Pending = oneshot::Receiver<Result<(String, ProcessingStats, u64)>>;
 
 impl Processor {
     pub fn new(engine: Redactor, opts: Options) -> Result<Self> {
@@ -103,7 +104,7 @@ impl Processor {
                 engine: Arc::new(engine),
             })),
             opts,
-            permits: Arc::new(Semaphore::new(opts.workers)),
+            pool: Arc::new(pool::Pool::new(opts.workers)?),
         })
     }
     pub fn snapshot(&self) -> Result<(u64, Arc<Redactor>)> {
@@ -166,7 +167,10 @@ impl Processor {
         while !*stop.borrow() {
             let revision = self.snapshot()?.0;
             let file = path.clone();
-            let read = spawn_blocking(move || read_policy(&file))
+            let read = self
+                .pool
+                .submit(move || read_policy(&file))
+                .await?
                 .await
                 .map_err(|_| Error::Worker)?;
             match read {
@@ -193,23 +197,20 @@ impl Processor {
         Ok(stats)
     }
     async fn schedule(&self, raw: Vec<u8>, snapshot: (u64, Arc<Redactor>)) -> Result<Pending> {
-        let permit = Arc::clone(&self.permits)
-            .acquire_owned()
+        self.pool
+            .submit(move || {
+                let (rev, engine) = snapshot;
+                let mut buf = Vec::new();
+                let stats = engine
+                    .redact_into(&raw, &mut buf)
+                    .map_err(|_| Error::Record)?;
+                Ok((
+                    String::from_utf8(buf).map_err(|_| Error::Record)?,
+                    stats,
+                    rev,
+                ))
+            })
             .await
-            .map_err(|_| Error::Worker)?;
-        Ok(spawn_blocking(move || {
-            let _permit = permit;
-            let (rev, engine) = snapshot;
-            let mut buf = Vec::new();
-            let stats = engine
-                .redact_into(&raw, &mut buf)
-                .map_err(|_| Error::Record)?;
-            Ok((
-                String::from_utf8(buf).map_err(|_| Error::Record)?,
-                stats,
-                rev,
-            ))
-        }))
     }
     /// All or error. Split into at most workers chunks, and join in source order.
     pub async fn batch(&self, records: Vec<Vec<u8>>) -> Result<(Vec<String>, ProcessingStats)> {
@@ -232,31 +233,30 @@ impl Processor {
         while iter.len() > 0 {
             let rows: Vec<_> = iter.by_ref().take(width).collect();
             let engine = Arc::clone(&engine);
-            let permit = Arc::clone(&self.permits)
-                .acquire_owned()
-                .await
-                .map_err(|_| Error::Worker)?;
             let budget = Arc::clone(&budget);
-            jobs.push(spawn_blocking(move || {
-                let _permit = permit;
-                let mut counts = ProcessingStats::default();
-                let mut output = Vec::with_capacity(rows.len());
-                for record in rows {
-                    let mut clean = Vec::new();
-                    counts.merge(
-                        engine
-                            .redact_into(&record, &mut clean)
-                            .map_err(|_| Error::Record)?,
-                    );
-                    budget
-                        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |b| {
-                            b.checked_sub(clean.len())
-                        })
-                        .map_err(|_| Error::Limits)?;
-                    output.push(String::from_utf8(clean).map_err(|_| Error::Record)?);
-                }
-                Ok((output, counts))
-            }));
+            jobs.push(
+                self.pool
+                    .submit(move || {
+                        let mut counts = ProcessingStats::default();
+                        let mut output = Vec::with_capacity(rows.len());
+                        for record in rows {
+                            let mut clean = Vec::new();
+                            counts.merge(
+                                engine
+                                    .redact_into(&record, &mut clean)
+                                    .map_err(|_| Error::Record)?,
+                            );
+                            budget
+                                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |b| {
+                                    b.checked_sub(clean.len())
+                                })
+                                .map_err(|_| Error::Limits)?;
+                            output.push(String::from_utf8(clean).map_err(|_| Error::Record)?);
+                        }
+                        Ok((output, counts))
+                    })
+                    .await?,
+            );
         }
         let mut output = Vec::with_capacity(n);
         let mut stats = ProcessingStats::default();

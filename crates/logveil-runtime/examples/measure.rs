@@ -5,7 +5,6 @@ use std::time::Instant;
 
 fn main() {
     tokio::runtime::Builder::new_current_thread()
-        .max_blocking_threads(8)
         .enable_all()
         .build()
         .unwrap()

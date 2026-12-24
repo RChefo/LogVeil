@@ -31,7 +31,7 @@ writeFileSync(
   join(folder, 'START.txt'),
   [
     'LogVeil ' + version + ' / local candidate / ' + process.platform + ' ' + process.arch,
-    'Internal Phase 3 evaluation. MIT terms remain provisional. Do not distribute.',
+    'Unsigned candidate for evaluation. MIT terms remain provisional. Do not distribute.',
     'Run ./logveil redact events.ndjson -c logveil.toml in this directory.',
     'On Windows use .\\logveil.exe instead. Use a fresh output path with -o.',
     'The sdk folder contains the matching native Node addon and typings.',

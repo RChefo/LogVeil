@@ -70,7 +70,7 @@ function App() {
           ))}
         </nav>
         <div className="right">
-          <span className="version">v0.1.0-rc.3</span>
+          <span className="version">v0.1.0-rc.4</span>
           <button className="icon" aria-label="Switch theme" onClick={() => setDark(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>

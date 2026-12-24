@@ -17,7 +17,15 @@ func main() {
 	if len(os.Args) > 1 {
 		client, e := lv.New(os.Getenv("LOGVEIL_BIN"), lv.Options{})
 		require(e == nil)
-		defer client.Close()
+		if os.Args[1] == "probe" {
+			for i := 0; i < 2; i++ {
+				clean, err := client.Redact(context.Background(), []byte(`{"token":"DEMO"}`))
+				require(err == nil && string(clean) == `{"token":"[REDACTED]"}`)
+			}
+			require(client.Stats().Records == 2 && client.Close() == nil)
+			return
+		}
+		defer func() { require(client.Close() == nil) }()
 		_, e = os.Stdout.WriteString("ready\n")
 		require(e == nil)
 		time.Sleep(30 * time.Second)

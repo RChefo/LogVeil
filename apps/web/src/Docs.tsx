@@ -14,7 +14,7 @@ const topics: Record<string, Topic> = {
   start: {
     title: 'Quick start',
     intro:
-      'Redact a structured event before it reaches a log sink. LogVeil is unpublished. Start in the root of a local checkout with stable Rust installed.',
+      'Redact a structured event before it reaches a log sink. LogVeil packages are unpublished. Start in the root of a local checkout with stable Rust installed.',
     sections: [
       [
         'Install the CLI',
@@ -155,7 +155,7 @@ const topics: Record<string, Topic> = {
       [
         'Java client',
         'Use a JDK 17 or later with Maven. LogVeil is AutoCloseable. Use try-with-resources and a finite timeout. The example takes its binary path from the environment.',
-        'mvn -f integrations/java/pom.xml verify\njava -cp integrations/java/client/target/logveil-client-0.1.0-rc.3.jar integrations/java/Example.java',
+        'mvn -f integrations/java/pom.xml verify\njava -cp integrations/java/client/target/logveil-client-0.1.0-rc.4.jar integrations/java/Example.java',
       ],
       [
         'Spring Boot',
@@ -277,7 +277,7 @@ export function Docs({ page }: { page: string }) {
         </div>
       </nav>
       <article className="article" key={id}>
-        <div className="eyebrow">Documentation · v0.1.0-rc.3</div>
+        <div className="eyebrow">Documentation · v0.1.0-rc.4</div>
         <h1>{topic.title}</h1>
         <select
           className="section-select"

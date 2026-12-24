@@ -12,7 +12,15 @@ public class Lifecycle {
         if (args.length > 0) {
             try (var client = new LogVeil(Path.of(System.getenv("LOGVEIL_BIN")))) {
                 require(client.stats().records()==0);
-                System.out.println("ready");
+                if (args[0].equals("probe")) {
+                    for (int i = 0; i < 2; i++) {
+                        require(client.redact("{\"token\":\"DEMO\"}").equals("{\"token\":\"[REDACTED]\"}"));
+                    }
+                    require(client.stats().records()==2);
+                    return;
+                }
+                System.out.print("ready\n");
+                System.out.flush();
                 Thread.sleep(30000);
             }
             return;

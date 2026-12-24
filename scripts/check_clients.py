@@ -1,11 +1,13 @@
 """Run native client suites against the just-built CLI."""
 
+import json
 import os
 import shutil
 import subprocess
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+version = json.loads((root / "package.json").read_bytes())["version"]
 binary = root / "target/release" / ("logveil.exe" if os.name == "nt" else "logveil")
 env = dict(os.environ, LOGVEIL_BIN=str(binary.resolve(strict=True)))
 for path, cmd in [
@@ -15,7 +17,7 @@ for path, cmd in [
     ("java", ["mvn", "-B", "-ntp", "verify"]),
     (
         "java",
-        ["java", "-cp", "client/target/logveil-client-0.1.0-rc.3.jar", "Example.java"],
+        ["java", "-cp", f"client/target/logveil-client-{version}.jar", "Example.java"],
     ),
 ]:
     tool = shutil.which(cmd[0])

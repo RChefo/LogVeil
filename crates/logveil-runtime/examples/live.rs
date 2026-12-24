@@ -11,7 +11,6 @@ fn main() -> Result<(), &'static str> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         // Bound the Tokio pool as well as admitted redaction work. Leave
         // capacity for standard I/O and the file watcher.
-        .max_blocking_threads(8)
         .enable_all()
         .build()
         .map_err(|_| "Runtime unavailable")?;

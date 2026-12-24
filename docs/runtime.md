@@ -15,7 +15,7 @@ Use a private copy of the policy for editing. Send an event only after validatin
 
 ## Processor
 
-A `Processor` shares one policy, revision counter and semaphore across all clones. `Processor::new` accepts an already compiled `Redactor` and `Options`. A snapshot starts at revision 1. `snapshot()` returns the current revision and an immutable shared engine. A concurrent reader can safely finish on the old revision.
+A `Processor` shares one policy, revision counter and fixed worker pool across all clones. `Processor::new` accepts an already compiled `Redactor` and `Options`. A snapshot starts at revision 1. `snapshot()` returns the current revision and an immutable shared engine. A concurrent reader can safely finish on the old revision.
 
 ```rust
 use logveil_core::Redactor;
@@ -45,7 +45,7 @@ async fn process() -> Result<(), logveil_runtime::Error> {
 | max_records | 4,096 | 1–65,536 per explicit batch |
 | max_bytes | 16 MiB | 1–268,435,456 per batch input and separately per batch output |
 
-`max_record_size` must fit in `max_bytes / workers`. A batch splits ordered chunks across blocking workers and checks a shared output budget. In-progress records can temporarily use additional space. The byte limits describe payloads. Account separately for parsing metadata, buffered I/O, caller-owned input, task stacks and the number of concurrent requests. Use bounded queues before calling the processor. CPU-heavy work is submitted to Tokio's blocking pool. Set a host-level cap on blocking threads, allowing capacity for polling and other tasks. Processor permits bound simultaneous work. Tokio can retain idle threads between submissions. The examples configure eight blocking threads via `max_blocking_threads(8)`. Size this shared pool for the entire service. See the [sustained measurements](phase4/REPORT.md).
+`max_record_size` must fit in `max_bytes / workers`. A batch splits ordered chunks across blocking workers and checks a shared output budget. In-progress records can temporarily use additional space. The byte limits describe payloads. Account separately for parsing metadata, buffered I/O, caller-owned input, task stacks and the number of concurrent requests. Use bounded queues before calling the processor. Each new processor starts exactly `workers` dedicated threads. Cloning shares them. Reuse one processor per policy, since separate processors have separate limits. An asynchronous permit covers the queue and execution, including file reads. The queue capacity is `workers` and at most that many jobs are queued or running in total. Waiting callers retain their inputs. No host blocking-pool setting is required. Thread creation failure returns `Error::Worker`. Dropping the last clone closes admission. Workers finish accepted work and exit without synchronously joining on an async executor. Await all active calls before exiting the host.
 
 `batch` takes ownership of a vector of byte vectors and returns ordered compact JSON strings and aggregate counts. One revision applies to the entire batch. Failure returns no batch. Work already executing on a blocking thread may finish in the background.
 

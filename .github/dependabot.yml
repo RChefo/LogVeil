@@ -6,11 +6,19 @@ updates:
       - /examples/standalone/rust
       - /examples/standalone/tracing
       - /benchmarks/probe
+      - /benchmarks/default-consumer
     schedule:
       interval: weekly
   - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # typescript-eslint's peer range ends before 6.1. Review with the next linter update.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+  - package-ecosystem: npm
     directories:
-      - /
       - /examples/integrations
       - /examples/standalone/*
       - /extensions/vscode

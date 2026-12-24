@@ -1,6 +1,6 @@
 # Native Python SDK
 
-Local evaluation only. Do not install a similarly named package from a public registry. Use a trusted copy of this repository. The distribution metadata is `logveil-sdk 0.1.0rc3` for private wheel testing. This local release candidate has no public download.
+Local evaluation only. Do not install a similarly named package from a public registry. Use a trusted copy of this repository. The distribution metadata is `logveil-sdk 0.1.0rc4` for private wheel testing. This local release candidate has no public download.
 
 ## Build and install
 
@@ -19,7 +19,7 @@ python -m unittest discover -s packages/python
 python examples/logging_example.py
 ```
 
-For direct source installation in a fresh environment use `python -m pip install ./packages/python`. On Windows x64 the wheel built from the [project manifest](../packages/python/pyproject.toml) is `target/wheels/logveil_sdk-0.1.0rc3-cp310-abi3-win_amd64.whl`. The native module is private. Public types ship with py.typed. Development checks use `python -m pip install mypy` and `python -m mypy --strict packages/python/src`.
+For direct source installation in a fresh environment use `python -m pip install ./packages/python`. On Windows x64 the wheel built from the [project manifest](../packages/python/pyproject.toml) is `target/wheels/logveil_sdk-0.1.0rc4-cp310-abi3-win_amd64.whl`. The native module is private. Public types ship with py.typed. Development checks use `python -m pip install mypy` and `python -m mypy --strict packages/python/src`.
 
 ## One compiled policy
 

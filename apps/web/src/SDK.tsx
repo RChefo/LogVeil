@@ -42,7 +42,7 @@ print(engine.redact({"token": "DEMO", "status": 200}))`,
   ],
   Java: [
     'cargo build --release -p logveil-cli\nmvn -f integrations/java/pom.xml verify',
-    'java -cp integrations/java/client/target/logveil-client-0.1.0-rc.3.jar integrations/java/Example.java',
+    'java -cp integrations/java/client/target/logveil-client-0.1.0-rc.4.jar integrations/java/Example.java',
     'Set LOGVEIL_BIN to the absolute path of the release CLI. Use Maven and a JDK with Java 17 or later.',
   ],
   WebAssembly: [

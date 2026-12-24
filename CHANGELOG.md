@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-rc.4 · Source preview
+
+- Bound worker threads inside the async processor, including policy reads. Keep admission cancellable and share capacity across clones.
+- Exercise an independent default Tokio consumer, concurrent policy changes, cancellation and draining after closure.
+- Add architecture checks, Windows process timing, isolated clipboard verification and unsigned native candidate inventory checks. Use manual dispatch for hosted validation.
+
 ## 0.1.0-rc.3 · Private release candidate
 
 - Wait for the CLI to validate its policy and respond before Go and Java clients accept records. Failed initialization now surfaces during construction. Discard failed requests and create a fresh client after a transport failure.

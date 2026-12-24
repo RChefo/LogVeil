@@ -1,5 +1,9 @@
 # Performance measurements
 
+## 0.1.0-rc.4
+
+The [default consumer review](docs/phase5/REVIEW.md) compares thread growth under simultaneous ordered batches and streaming. The supervisor stopped RC3 at 136 process threads. The revised processor ran for 600 seconds and peaked at 24 process threads. This is a resource-bound test. Use the equivalent CLI or batch datasets below for performance comparisons.
+
 ## Local 0.1.0-rc.3
 
 The [RC3 performance review](docs/phase4/PERFORMANCE.md) covers startup, the historical p99 replay, two RC2 versus RC3 comparisons, allocation counters, binding measurements and sustained runtime tests. The [raw measurements](benchmarks/phase4) include all samples. The sections below describe earlier candidates.

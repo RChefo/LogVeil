@@ -6,7 +6,7 @@
 
 [Try the local demo](#build-the-workspace) · [API](docs/api.md) · [Integration guides](docs/integrations.md) · [Performance](BENCHMARKS.md) · [Privacy limits](SECURITY.md)
 
-> **Local release candidate 0.1.0-rc.3** · Unpublished and unsigned. Install from a trusted source checkout or the [offline candidate](docs/phase4/INSTALL.md). Existing unscoped npm and PyPI packages called logveil are unrelated. The [MIT text](LICENSE) remains provisional.
+> **Release candidate 0.1.0-rc.4** · Source preview only. No official release or registry packages are available. Build from this checkout. Existing unscoped npm and PyPI packages called logveil are unrelated. The [MIT text](LICENSE) remains provisional.
 
 ## Quick start
 
@@ -76,7 +76,7 @@ See [TOML](examples/logveil.toml) and [JSON](examples/logveil.json). A matched p
 
 ### Rust
 
-Point a Cargo path dependency at [logveil-core](crates/logveil-core). Compile once and reuse across threads.
+Point a Cargo path dependency at [logveil-core](crates/logveil-core). Compile once and reuse across threads. For asynchronous processing, reuse a single [Processor](docs/runtime.md) per policy. Clones share four workers by default.
 
 ```rust
 use logveil_core::Redactor;
@@ -164,6 +164,8 @@ On Windows x64, the [RC3 repeat](benchmarks/phase4/repeat/throughput.csv) measur
 
 ## Platform validation
 
+The table summarizes the [RC3 platform evidence](docs/phase4/REPORT.md). Follow the [RC4 verification log](docs/phase5/REVIEW.md) for current runs. Cross-builds and emulation do not establish native support.
+
 | Target | Evidence | Candidate binaries |
 | --- | --- | --- |
 | Windows x64 | Native tests | CLI, Node and CPython |
@@ -172,7 +174,7 @@ On Windows x64, the [RC3 repeat](benchmarks/phase4/repeat/throughput.csv) measur
 | Windows ARM64 | CLI cross-build and target checks | Withheld pending execution |
 | macOS Intel and Apple Silicon | CLI cross-builds with an SDK warning | Withheld pending execution |
 
-The [RC3 review](docs/phase4/REPORT.md) records local tests, stability and package checks. The [release procedure](docs/release.md) describes verification, unpublished identifiers and outstanding approvals. The [roadmap](ROADMAP.md) tracks native testing, signing and release review.
+See the [default consumer review](docs/phase5/REVIEW.md), [RC3 baseline](docs/phase4/REPORT.md) and [workflow history](https://github.com/RChefo/LogVeil/actions/workflows/checks.yml). The [release procedure](docs/release.md) covers unpublished identifiers and approvals. The [roadmap](ROADMAP.md) tracks platform testing and signing.
 
 ## Limits
 

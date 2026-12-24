@@ -1,0 +1,12 @@
+[workspace]
+
+[package]
+name = "logveil-default-consumer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+logveil-core = {path = "../../crates/logveil-core"}
+logveil-runtime = {path = "../../crates/logveil-runtime"}
+tokio = {version = "1",features=["rt-multi-thread","macros","sync"]}

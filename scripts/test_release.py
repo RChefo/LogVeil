@@ -29,7 +29,7 @@ class DistributionTests(unittest.TestCase):
             packaged = Path(folder, "shipped.whl")
             metadata = "example.dist-info/sboms/engine.cdx.json"
             reference = (
-                "path+file:" + "///synthetic/checkout/crates/logveil-core#0.1.0-rc.3"
+                "path+file:" + "///synthetic/checkout/crates/logveil-core#0.1.0-rc.4"
             )
             with zipfile.ZipFile(original, "w") as z:
                 z.writestr(
@@ -44,7 +44,7 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(packaged) as z:
                 check_wheel(z)
                 bom = json.loads(z.read(metadata))
-                self.assertEqual(bom["bom-ref"], "pkg:cargo/logveil-core@0.1.0-rc.3")
+                self.assertEqual(bom["bom-ref"], "pkg:cargo/logveil-core@0.1.0-rc.4")
                 self.assertEqual(bom["dependsOn"], [bom["bom-ref"]])
                 self.assertEqual(z.read("logveil_sdk/native.so"), b"synthetic")
             check_paths.check(packaged.name, packaged.read_bytes())

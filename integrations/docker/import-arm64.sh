@@ -19,7 +19,7 @@ cp target/docker-context/presets/*.json "$folder/presets/"
 tar -cf "$folder/files.tar" -C "$folder" logveil licenses presets
 docker import --platform linux/arm64 \
   --change 'USER 65532:65532' \
-  --change 'LABEL org.opencontainers.image.title="LogVeil" org.opencontainers.image.version="0.1.0-rc.3"' \
+  --change 'LABEL org.opencontainers.image.title="LogVeil" org.opencontainers.image.version="0.1.0-rc.4"' \
   --change 'ENTRYPOINT ["/logveil"]' \
   --change 'CMD ["redact","--profile","strict"]' "$folder/files.tar" "$tag"
 test "$(docker image inspect --format '{{.Architecture}}' "$tag")" = arm64

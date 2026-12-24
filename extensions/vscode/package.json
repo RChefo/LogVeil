@@ -5,7 +5,7 @@
   "icon": "icon.png",
   "private": true,
   "description": "Locally redact JSON and NDJSON in a read-only preview using the LogVeil Rust engine.",
-  "version": "0.1.0-rc.3",
+  "version": "0.1.0-rc.4",
   "engines": {
     "vscode": "^1.85.0"
   },
