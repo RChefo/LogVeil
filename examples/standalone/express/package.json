@@ -1,4 +1,5 @@
 {
+  "license": "MIT OR Apache-2.0",
   "name": "local-express-consumer",
   "private": true,
   "type": "module",

@@ -37,11 +37,32 @@ for path in (root / ".github").rglob("*.yml"):
     if path.parent.name == "workflows":
         assert data["permissions"] == {"contents": "read"}
         assert "on" in data
-        for job in data["jobs"].values():
+        for name, job in data["jobs"].items():
+            if "permissions" in job:
+                expected = {
+                    ("pages.yml", "site"): ("", {"contents:read", "actions:read"}),
+                    ("pages.yml", "deploy"): ("github-pages", {"pages:write", "id-token:write"}),
+                    ("provenance.yml", "sign"): ("logveil-provenance", {
+                        "contents:read", "actions:read", "attestations:write", "id-token:write"
+                    }),
+                    ("containers.yml", "publish"): ("logveil-containers", {
+                        "contents:read", "actions:read", "attestations:read", "packages:write"
+                    }),
+                }
+                environment, permitted = expected[path.name, name]
+                actual = job.get("environment", "")
+                assert (actual["name"] if isinstance(actual, dict) else actual) == environment
+                assert {f"{k}:{v}" for k, v in job["permissions"].items()} == permitted
             for step in job["steps"]:
                 if "uses" in step:
                     if step["uses"] == "./integrations/action":
                         assert (root / "integrations/action/action.yml").is_file()
+                    elif step["uses"] == "./.github/actions/checked-preview":
+                        action = root / step["uses"] / "action.yml"
+                        implementation = yaml.load(action.read_text(), Loader=yaml.BaseLoader)
+                        for part in implementation["runs"]["steps"]:
+                            if "uses" in part:
+                                assert re.search(r"@[0-9a-f]{40}$", part["uses"])
                     else:
                         assert re.search(r"@[0-9a-f]{40}$", step["uses"])
 for path in [

@@ -8,13 +8,13 @@ if docker image inspect "$tag" >/dev/null 2>&1; then
   exit 1
 fi
 folder=$(mktemp -d)
-trap 'rm -f "$folder/files.tar" "$folder/logveil" "$folder/licenses/PROVISIONAL-MIT" "$folder/licenses/THIRD-PARTY.txt" "$folder/presets/"*.json
+trap 'rm -f "$folder/files.tar" "$folder/logveil" "$folder/licenses/LogVeil" "$folder/licenses/THIRD-PARTY.txt" "$folder/presets/"*.json
 rmdir "$folder/licenses" "$folder/presets" "$folder"' EXIT
 mkdir "$folder/licenses" "$folder/presets"
 cp target/docker-context/bin/arm64/logveil "$folder/"
 chmod 755 "$folder/logveil"
 cp target/docker-context/bin/arm64/THIRD-PARTY.txt "$folder/licenses/"
-cp target/docker-context/LICENSE "$folder/licenses/PROVISIONAL-MIT"
+cp target/docker-context/LICENSE "$folder/licenses/LogVeil"
 cp target/docker-context/presets/*.json "$folder/presets/"
 tar -cf "$folder/files.tar" -C "$folder" logveil licenses presets
 docker import --platform linux/arm64 \

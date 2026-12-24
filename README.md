@@ -6,7 +6,7 @@
 
 [Try the local demo](#build-the-workspace) · [API](docs/api.md) · [Integration guides](docs/integrations.md) · [Performance](BENCHMARKS.md) · [Privacy limits](SECURITY.md)
 
-> **Release candidate 0.1.0-rc.4** · Source preview only. No official release or registry packages are available. Build from this checkout. Existing unscoped npm and PyPI packages called logveil are unrelated. The [MIT text](LICENSE) remains provisional.
+> **Release candidate 0.1.0-rc.4** · Source preview only. No official release or registry packages are available. Build from this checkout. Existing unscoped npm and PyPI packages called logveil are unrelated. Licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
 
 ## Quick start
 
@@ -183,4 +183,4 @@ Matching is based on field names. Unknown aliases, free-form text, embedded JSON
 
 ## Contribute
 
-See [contributing](CONTRIBUTING.md), [roadmap](ROADMAP.md), [community guidelines](CODE_OF_CONDUCT.md) and [changelog](CHANGELOG.md). Use synthetic fixtures only. The inherited [MIT text](LICENSE) is provisional. [License options](docs/phase2/licensing.md) await owner approval.
+See [contributing](CONTRIBUTING.md), [roadmap](ROADMAP.md), [community guidelines](CODE_OF_CONDUCT.md) and [changelog](CHANGELOG.md). Use synthetic fixtures only. Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). Dependency licenses remain in force.

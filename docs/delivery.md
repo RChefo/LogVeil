@@ -1,6 +1,6 @@
 # LogVeil 0.1.0-rc.1 · local delivery
 
-> Historical record for the private rc.1 archives. The [Phase 2 report](phase2/REPORT.md) supersedes the build instructions and results here. MIT remains provisional. Use the [native Python guide](python.md) for the current tree.
+> Historical record for the private rc.1 archives. The [Phase 2 report](phase2/REPORT.md) supersedes the build instructions and results here. The licensing discussion here is historical. Use the [native Python guide](python.md) for the current tree.
 
 23 December 2026 · RChefo · Windows x64 development host
 

@@ -1,6 +1,8 @@
 {
   "name": "@rchefo/logveil",
   "private": true,
+  "publishConfig": { "access": "public", "tag": "next" },
+  "repository": "https://github.com/RChefo/LogVeil.git",
   "version": "0.1.0-rc.4",
   "description": "Local Node.js bindings for the LogVeil Rust engine",
   "type": "commonjs",
@@ -12,5 +14,5 @@
   "files": [
     "dist", "LICENSE", "THIRD-PARTY.txt"
   ],
-  "license": "MIT"
+  "license": "MIT OR Apache-2.0"
 }

@@ -14,7 +14,7 @@ const topics: Record<string, Topic> = {
   start: {
     title: 'Quick start',
     intro:
-      'Redact a structured event before it reaches a log sink. LogVeil packages are unpublished. Start in the root of a local checkout with stable Rust installed.',
+      'Redact a structured event before it reaches a log sink. Use the RC4 source or verified preview files. Start in the root of a local checkout with stable Rust installed.',
     sections: [
       [
         'Install the CLI',

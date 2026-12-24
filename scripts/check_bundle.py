@@ -64,7 +64,7 @@ def check_image(source, cli, arch):
                 for name in z.namelist()
                 if name == "logveil" or name.endswith(".json")
             }
-            expected["licenses/PROVISIONAL-MIT"] = digest(z.read("LICENSE"))
+            expected["licenses/LogVeil"] = digest(z.read("LICENSE"))
             expected["licenses/THIRD-PARTY.txt"] = digest(z.read("THIRD-PARTY.txt"))
             require(image == expected, "image and CLI payloads")
 

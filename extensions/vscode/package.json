@@ -12,7 +12,7 @@
   "categories": [
     "Other"
   ],
-  "license": "SEE LICENSE IN LICENSE.txt",
+  "license": "MIT OR Apache-2.0",
   "main": "./extension.cjs",
   "type": "module",
   "activationEvents": [

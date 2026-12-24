@@ -272,7 +272,7 @@ shutil.copy("target/logveil.vsix", out / ("logveil-" + version + ".vsix"))
 write_archive("logveil-web.zip", {**from_tree("apps/web/dist"), "LICENSE": "LICENSE"})
 for f in ("sbom.cdx.json", "dependencies.csv", "optional-notices.txt", "INSTALL.md"):
     shutil.copy(Path("docs/phase4", f), out)
-shutil.copy("LICENSE", out / "LICENSE.provisional")
+shutil.copy("LICENSE", out / "LICENSE")
 files = sorted(out.iterdir())
 (out / "SHA256SUMS.txt").write_text(
     "".join(digest(f) + "  " + f.name + "\n" for f in files),

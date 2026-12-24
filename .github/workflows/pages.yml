@@ -1,0 +1,72 @@
+name: Website
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Successful consolidated Checks run ID, or empty for a source build
+        required: false
+        type: string
+      attempt:
+        description: Distribution attempt
+        type: string
+        default: '1'
+      digest:
+        description: Reviewed SHA-256 of the Checks manifest, required for artifact deployment
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  site:
+    if: github.repository == 'RChefo/LogVeil' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: inputs.checks == ''
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: inputs.checks == ''
+        run: |
+          rustup target add wasm32-unknown-unknown
+          npm ci
+          npm run build:wasm
+          npm run test:wasm
+          npm run build:web
+          cp LICENSE apps/web/dist/
+      - if: inputs.checks != ''
+        uses: ./.github/actions/checked-preview
+        with:
+          checks: ${{ inputs.checks }}
+          attempt: ${{ inputs.attempt }}
+          digest: ${{ inputs.digest }}
+          token: ${{ github.token }}
+      - if: inputs.checks != ''
+        run: unzip -q payload/logveil-web.zip -d apps/web/dist
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: apps/web/dist
+          retention-days: 1
+  deploy:
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: publish

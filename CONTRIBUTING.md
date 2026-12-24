@@ -42,4 +42,4 @@ For the dependency inventory run `python scripts/inventory.py`, then `mvn -f int
 
 Preserve the input, verify idempotence and keep diagnostics independent of user text. Benchmark changes to hot paths with [the documented harness](BENCHMARKS.md). Keep handwritten Rust safe. Explain new dependencies and update lockfiles. Never introduce network access to the engine or send editor content to external services. Keep credentials and private data out of reports, screenshots and tests.
 
-Use your own authorized Git identity. Write a concise commit subject describing the actual change. External contributions are on hold until the owner selects [licensing terms](docs/phase2/licensing.md). The inherited MIT metadata is provisional.
+Use your own authorized Git identity. Write a concise commit subject describing the actual change. By submitting a contribution you agree to license it under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE), at the recipient’s option. Only submit work you have the right to license. Preserve third-party license and notice files.

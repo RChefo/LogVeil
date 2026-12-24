@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 // Gather installed dependency notices for local candidate review. Avoid absolute
-// machine paths in the distributed notice. License selection still needs review.
+// machine paths in the distributed notice.
 export function notices(
   web,
   linuxCli = false,

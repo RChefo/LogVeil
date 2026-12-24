@@ -148,7 +148,7 @@ export function Home({ ready }: { ready: boolean }) {
         </div>
         <h2>Choose your runtime.</h2>
         <p>
-          Packages are unpublished. Build from source or use a matching local artifact.
+          Build from the RC4 source or use a matching, verified preview artifact.
         </p>
         <SDK />
       </section>

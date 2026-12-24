@@ -30,13 +30,13 @@ cpSync('docs/api.md', join(folder, 'API.md'))
 writeFileSync(
   join(folder, 'START.txt'),
   [
-    'LogVeil ' + version + ' / local candidate / ' + process.platform + ' ' + process.arch,
-    'Unsigned candidate for evaluation. MIT terms remain provisional. Do not distribute.',
+    'LogVeil ' + version + ' / public preview / ' + process.platform + ' ' + process.arch,
+    'Evaluation preview. MIT OR Apache-2.0. Verify the release checksums before use.',
     'Run ./logveil redact events.ndjson -c logveil.toml in this directory.',
     'On Windows use .\\logveil.exe instead. Use a fresh output path with -o.',
     'The sdk folder contains the matching native Node addon and typings.',
     'Install only from a trusted local folder. Review SECURITY.md and API.md.',
-    'Links in API.md refer to the full source checkout. This build is unsigned.',
+    'Links in API.md refer to the full source checkout.',
   ].join('\n'),
 )
 const archive = join(stage, name + '.tar.gz')

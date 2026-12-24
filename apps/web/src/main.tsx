@@ -112,7 +112,7 @@ function App() {
         )}
       </Suspense>
       <footer className="wrap foot">
-        <span>LogVeil · MIT provisional</span>
+        <span>LogVeil · MIT OR Apache-2.0</span>
         <a href="#/docs/privacy">Privacy limits</a>
         <a href="#/docs/errors">Error handling</a>
       </footer>

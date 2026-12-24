@@ -1,4 +1,5 @@
 {
+  "license": "MIT OR Apache-2.0",
   "name": "logveil-workspace",
   "private": true,
   "version": "0.1.0-rc.4",
@@ -12,7 +13,7 @@
   ],
   "scripts": {
     "dev": "vite apps/web --host 127.0.0.1",
-    "build:web": "tsc -p apps/web && vite build apps/web && node scripts/notices.mjs --web",
+    "build:web": "tsc -p apps/web && vite build apps/web --base=./ && node scripts/notices.mjs --web",
     "preview": "vite preview apps/web --host 127.0.0.1",
     "test:web": "playwright test",
     "build:wasm": "node scripts/wasm.mjs",

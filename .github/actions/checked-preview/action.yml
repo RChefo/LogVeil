@@ -1,0 +1,50 @@
+name: Verified Checks artifacts
+description: Accept the reviewed manifest from a successful full main build at this exact revision
+inputs:
+  checks:
+    description: Checks run ID
+    required: true
+  attempt:
+    description: Run attempt
+    required: true
+  digest:
+    description: Independently reviewed SHA-256 of SHA256SUMS.txt
+    required: true
+  token:
+    description: Repository read token
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        RUN_ID: ${{ inputs.checks }}
+        ATTEMPT: ${{ inputs.attempt }}
+        DIGEST: ${{ inputs.digest }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        [[ "$RUN_ID" =~ ^[1-9][0-9]*$ && "$ATTEMPT" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+        gh api "repos/RChefo/LogVeil/actions/runs/$RUN_ID" |
+          jq -e --arg sha "$GITHUB_SHA" --arg try_id "$ATTEMPT" '
+            .head_sha == $sha and .head_branch == "main" and
+            .head_repository.full_name == "RChefo/LogVeil" and
+            .path == ".github/workflows/checks.yml" and .event == "workflow_dispatch" and
+            .conclusion == "success" and (.run_attempt | tostring) == $try_id'
+        gh api "repos/RChefo/LogVeil/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" |
+          jq -e '[.jobs[] | select(.conclusion == "success") | .name] as $ok |
+            ($ok | length) == 10 and ($ok | index("distribution") != null) and
+            ($ok | index("browser") != null) and
+            ([$ok[] | select(startswith("native ("))] | length) == 6 and
+            ([$ok[] | select(startswith("container ("))] | length) == 2'
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        name: unsigned-preview-${{ inputs.attempt }}
+        path: payload
+        github-token: ${{ inputs.token }}
+        run-id: ${{ inputs.checks }}
+        digest-mismatch: error
+    - shell: bash
+      env:
+        RUN_ID: ${{ inputs.checks }}
+        DIGEST: ${{ inputs.digest }}
+      run: python3 scripts/verify_preview.py payload "$GITHUB_SHA" "$RUN_ID" "$DIGEST"

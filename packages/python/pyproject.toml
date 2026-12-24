@@ -8,7 +8,11 @@ version = "0.1.0rc4"
 requires-python = ">=3.10"
 readme = "README.md"
 description = "Local evaluation of native LogVeil bindings"
-classifiers = ["Private :: Do Not Upload"]
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/RChefo/LogVeil"
 
 [project.optional-dependencies]
 otel = ["opentelemetry-sdk>=1.46,<2"]

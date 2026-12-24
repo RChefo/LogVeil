@@ -9,4 +9,4 @@ redactor = Redactor(mode="strict")
 assert redactor.redact({"token": "DEMO"}) == {"token": "[REDACTED]"}
 ```
 
-Unknown fields, free text and object keys may contain sensitive data. Drop failed records and never log raw inputs as a fallback. Use synthetic data for evaluation. Licensing remains provisional.
+Unknown fields, free text and object keys may contain sensitive data. Drop failed records and never log raw inputs as a fallback. Use synthetic data for evaluation. LogVeil is available under MIT OR Apache-2.0. See the included license and dependency notices.
