@@ -246,11 +246,7 @@ impl Processor {
                                     .redact_into(&record, &mut clean)
                                     .map_err(|_| Error::Record)?,
                             );
-                            budget
-                                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |b| {
-                                    b.checked_sub(clean.len())
-                                })
-                                .map_err(|_| Error::Limits)?;
+                            reserve_output(&budget, clean.len())?;
                             output.push(String::from_utf8(clean).map_err(|_| Error::Record)?);
                         }
                         Ok((output, counts))
@@ -317,6 +313,19 @@ impl Processor {
         Ok(stats)
     }
 }
+// Each chunk shares this monotonically decreasing counter. Only the numeric
+// limit is synchronized here. Result delivery goes through the reply channel.
+fn reserve_output(budget: &AtomicUsize, bytes: usize) -> Result<()> {
+    let mut remaining = budget.load(Ordering::Relaxed);
+    loop {
+        let next = remaining.checked_sub(bytes).ok_or(Error::Limits)?;
+        match budget.compare_exchange_weak(remaining, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) => return Ok(()),
+            Err(current) => remaining = current,
+        }
+    }
+}
+
 fn read_policy(path: &Path) -> Result<Vec<u8>> {
     if !path.is_file() {
         return Err(Error::Configuration);

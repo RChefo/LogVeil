@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Run the full suite or a specific native environment
+        description: Run the full suite, all native jobs or one native environment
         type: choice
         default: all
-        options: [all, windows-2025, ubuntu-24.04, macos-15, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
+        options: [all, native, windows-2025, ubuntu-24.04, macos-15, macos-15-intel, ubuntu-24.04-arm, windows-11-arm]
 concurrency:
   group: checks-${{ github.ref }}-${{ inputs.target }}
   cancel-in-progress: false
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.target == 'all' && '["windows-2025","ubuntu-24.04","macos-15","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
+        os: ${{ fromJSON((inputs.target == 'all' || inputs.target == 'native') && '["windows-2025","ubuntu-24.04","macos-15","macos-15-intel","ubuntu-24.04-arm","windows-11-arm"]' || format('["{0}"]', inputs.target)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
