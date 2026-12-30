@@ -10,7 +10,7 @@ rust-version = "1.88"
 publish = false
 
 [dependencies]
-wasm-bindgen-cli-support = "=0.2.130"
+wasm-bindgen-cli-support = "=0.2.131"
 
 [profile.dev]
 debug = 0
