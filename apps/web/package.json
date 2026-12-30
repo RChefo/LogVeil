@@ -12,7 +12,7 @@
     "@codemirror/view": "^6.44.4",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@lezer/highlight": "^1.2.5",
     "@phosphor-icons/react": "^2.1.10",
     "jsonc-parser": "^3.3.1",
