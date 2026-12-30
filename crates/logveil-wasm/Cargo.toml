@@ -12,7 +12,7 @@ crate-type=["cdylib","rlib"]
 [dependencies]
 logveil-config={path="../logveil-config",default-features=false}
 logveil-core.workspace=true
-wasm-bindgen="=0.2.130"
+wasm-bindgen="=0.2.131"
 
 [lints]
 workspace=true
